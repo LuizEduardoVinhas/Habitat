@@ -1,6 +1,12 @@
 import User from '../models/User.js';
 import Profile from '../models/Profile.js';
 
+function regenerateSession(req) {
+  return new Promise((resolve, reject) => {
+    req.session.regenerate((error) => error ? reject(error) : resolve());
+  });
+}
+
 class SessionController {
   async register(req, res) {
     const email = String(req.body?.email || '').trim().toLowerCase();
@@ -34,6 +40,7 @@ class SessionController {
       }, { transaction });
       await transaction.commit();
 
+      await regenerateSession(req);
       req.session.user = { id: user.id, email: user.email, role: user.role, full_name: fullName };
       return res.status(201).json({ message: 'Cadastro realizado com sucesso.', user: req.session.user });
     } catch (error) {
@@ -51,6 +58,7 @@ class SessionController {
     try {
       const email = String(req.body?.email || '').trim().toLowerCase();
       const password = String(req.body?.password || '');
+      const remember = req.body?.remember === true;
 
       if (!email || !password) {
         return res.status(400).json({ error: 'E-mail e senha não podem ser vazios.' });
@@ -66,6 +74,10 @@ class SessionController {
         return res.status(401).json({ error: 'E-mail ou senha incorretos.' });
       }
 
+      await regenerateSession(req);
+      req.session.cookie.maxAge = remember
+        ? 30 * 24 * 60 * 60 * 1000
+        : 24 * 60 * 60 * 1000;
       req.session.user = {
         id: user.id,
         email: user.email,

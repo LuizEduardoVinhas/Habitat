@@ -43,13 +43,17 @@ class AppointmentController {
         ? await Profile.findOne({ where: { user_id: sessionUser.id } })
         : null;
       const studentName = clean(
-        profile?.full_name || (sessionUser?.role === 'STUDENT' ? sessionUser.full_name : b.student_name),
+        b.student_name !== undefined
+          ? b.student_name
+          : profile?.full_name || (sessionUser?.role === 'STUDENT' ? sessionUser.full_name : ''),
         120,
       );
       const guardian = clean(
-        profile?.guardian_name
-          ? `${profile.guardian_name} • ${profile.guardian_phone} • ${profile.guardian_relationship}`
-          : b.guardian_contact,
+        b.guardian_contact !== undefined
+          ? b.guardian_contact
+          : profile?.guardian_name
+            ? `${profile.guardian_name} • ${profile.guardian_phone} • ${profile.guardian_relationship}`
+            : '',
         160,
       );
       if (studentName.length < 2) return res.status(400).json({ error: 'Informe o nome do estudante.' });

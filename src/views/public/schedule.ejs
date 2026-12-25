@@ -80,8 +80,8 @@
           <% }) %>
         </div>
         <div class="mt-6 grid md:grid-cols-2 gap-5">
-          <div><label for="studentName" class="label">Nome do estudante</label><input id="studentName" class="input" autocomplete="name" maxlength="120" value="<%= boot.prefill.studentName %>" <%= boot.prefill.registeredStudent ? 'readonly' : '' %>></div>
-          <div><label for="guardian" class="label">Responsável</label><input id="guardian" class="input" placeholder="Nome • telefone ou e-mail" maxlength="160" value="<%= boot.prefill.contact %>" <%= boot.prefill.registeredStudent ? 'readonly' : '' %>><% if (boot.prefill.registeredStudent) { %><p class="mt-1 text-xs text-slate-600">Dados vinculados ao cadastro do aluno.</p><% } %></div>
+          <div><label for="studentName" class="label">Nome do estudante</label><input id="studentName" class="input" autocomplete="name" maxlength="120" value="<%= boot.prefill.studentName %>"></div>
+          <div><label for="guardian" class="label">Responsável</label><input id="guardian" class="input" placeholder="Nome • telefone ou e-mail" maxlength="160" value="<%= boot.prefill.contact %>"><% if (boot.prefill.registeredStudent) { %><p class="mt-1 text-xs text-slate-600">Dados preenchidos do cadastro; você pode ajustá-los para esta solicitação.</p><% } %></div>
           <div class="md:col-span-2"><label for="obs" class="label">Observações dos pais ou responsáveis</label><textarea id="obs" rows="4" maxlength="1500" class="input" placeholder="O que ajuda o estudante a se concentrar? Há sensibilidades ou rotinas importantes?"></textarea></div>
         </div>
       </section>

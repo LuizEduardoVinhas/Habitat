@@ -27,6 +27,16 @@ O servidor inicia em `http://localhost:3000`. Sem `DATABASE_URL`, o projeto usa
 SQLite em `data/saas-teacher.sqlite`. Com `DATABASE_URL`, conecta ao PostgreSQL
 com TLS. O schema e a extensão `pgvector` são preparados durante a inicialização.
 
+Para desenvolver com o servidor e a compilação de CSS em modo de observação:
+
+```bash
+npm run dev
+```
+
+Esse comando inicia o servidor Express e o Tailwind CSS em paralelo. As páginas
+HTML são renderizadas pelo EJS em `src/views`; `public` contém os arquivos
+estáticos, não um `index.html` independente.
+
 Para compilar o CSS:
 
 ```bash

@@ -17,10 +17,7 @@
     <h1 id="login-title" class="text-3xl font-light">Bem-vindo de volta</h1>
     <p class="mt-2 text-sm text-slate-600">Entre com os dados enviados pela Professora Rhuanna.</p>
 
-    <div role="tablist" aria-label="Tipo de acesso" class="mt-6 grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100">
-      <button type="button" role="tab" data-role="STUDENT" aria-selected="true" class="min-h-[44px] rounded-lg text-sm bg-white shadow-sm text-boutique-text">Acesso Aluno</button>
-      <button type="button" role="tab" data-role="TEACHER" aria-selected="false" class="min-h-[44px] rounded-lg text-sm text-slate-600">Área da Professora</button>
-    </div>
+    <p class="mt-6 rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-600">O acesso é identificado automaticamente pela sua conta.</p>
 
     <form id="loginForm" class="mt-6 space-y-5" novalidate>
       <div>
@@ -34,6 +31,11 @@
           <button type="button" id="togglePw" class="absolute right-0 top-0 h-full w-11 grid place-items-center text-slate-600" aria-label="Mostrar senha" aria-pressed="false"><%- icon('eye', 'w-5 h-5') %></button>
         </div>
       </div>
+
+      <label class="flex items-center gap-3 text-sm text-slate-700 cursor-pointer">
+        <input id="remember" name="remember" type="checkbox" class="h-4 w-4 rounded border-slate-300">
+        <span>Lembrar meu acesso por 30 dias</span>
+      </label>
 
       <div id="loginError" role="alert" hidden></div>
 
@@ -55,26 +57,19 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
 
-  var role = 'STUDENT';
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-role]'));
   var form = document.getElementById('loginForm');
   var err = document.getElementById('loginError');
   var btn = document.getElementById('submitBtn');
   var pw = document.getElementById('password');
+  var emailInput = document.getElementById('email');
+  var remember = document.getElementById('remember');
 
-  function setRole(r) {
-    role = r;
-    tabs.forEach(function (t) {
-      var on = t.dataset.role === r;
-      t.setAttribute('aria-selected', on ? 'true' : 'false');
-      t.classList.toggle('bg-white', on);
-      t.classList.toggle('shadow-sm', on);
-      t.classList.toggle('text-boutique-text', on);
-      t.classList.toggle('text-slate-600', !on);
-    });
-    ST.alert(err, '');
-  }
-  tabs.forEach(function (t) { t.addEventListener('click', function () { setRole(t.dataset.role); }); });
+  try {
+    var savedEmail = localStorage.getItem('habitat.rememberEmail');
+    var rememberEnabled = localStorage.getItem('habitat.rememberEnabled') === '1';
+    if (savedEmail) emailInput.value = savedEmail;
+    remember.checked = rememberEnabled;
+  } catch (_) {}
 
   document.getElementById('togglePw').addEventListener('click', function () {
     var show = pw.type === 'password';
@@ -86,19 +81,22 @@ document.addEventListener('DOMContentLoaded', function () {
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
     ST.alert(err, '');
-    var email = form.email.value.trim();
+    var email = emailInput.value.trim();
     var password = pw.value;
     if (!email || !password) { ST.alert(err, 'Preencha o e-mail e a senha para entrar.'); return; }
     btn.disabled = true;
     btn.querySelector('span').textContent = 'Entrando…';
     try {
-      var data = await ST.api('/auth/login', { method: 'POST', json: { email: email, password: password } });
-      if (data.user.role !== role) {
-        await ST.api('/auth/logout', { method: 'DELETE' }).catch(function () {});
-        throw new Error(role === 'TEACHER'
-          ? 'Esta conta é de aluno. Use a aba "Acesso Aluno".'
-          : 'Esta conta é da professora. Use a aba "Área da Professora".');
-      }
+      var data = await ST.api('/auth/login', { method: 'POST', json: { email: email, password: password, remember: remember.checked } });
+      try {
+        if (remember.checked) {
+          localStorage.setItem('habitat.rememberEmail', email);
+          localStorage.setItem('habitat.rememberEnabled', '1');
+        } else {
+          localStorage.removeItem('habitat.rememberEmail');
+          localStorage.removeItem('habitat.rememberEnabled');
+        }
+      } catch (_) {}
       location.href = data.user.role === 'TEACHER' ? '/admin/dashboard' : '/student/dashboard';
     } catch (ex) {
       ST.alert(err, ex.message);
