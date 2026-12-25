@@ -1,0 +1,70 @@
+name: Docs check
+
+on:
+  pull_request:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fail on empty markdown
+        shell: bash
+        run: |
+          empty=$(find docs -type f -name '*.md' -size 0)
+          if [ -n "$empty" ]; then
+            echo "Empty markdown files:"
+            echo "$empty"
+            exit 1
+          fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Mermaid browser
+        run: npx -y puppeteer@latest browsers install chrome@stable
+
+      - name: Validate Mermaid blocks
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/habitat-mermaid
+          python3 - <<'PY'
+          from pathlib import Path
+
+          output = Path("/tmp/habitat-mermaid")
+          block_number = 0
+          for document in sorted(Path("docs").rglob("*.md")):
+              text = document.read_text(encoding="utf-8")
+              lines = text.splitlines()
+              inside = False
+              block = []
+              for line in lines:
+                  if not inside and line.strip().lower() == "```mermaid":
+                      inside = True
+                      block = []
+                  elif inside and line.strip() == "```":
+                      block_number += 1
+                      (output / f"{block_number}.mmd").write_text(
+                          "\n".join(block) + "\n", encoding="utf-8"
+                      )
+                      inside = False
+                  elif inside:
+                      block.append(line)
+              if inside:
+                  raise SystemExit(f"Unclosed Mermaid block in {document}")
+          print(f"Found {block_number} Mermaid block(s)")
+          PY
+          shopt -s nullglob
+          for diagram in /tmp/habitat-mermaid/*.mmd; do
+            npx -y @mermaid-js/mermaid-cli@12.2.0 \
+              -p .github/puppeteer-config.json \
+              -i "$diagram" -o "${diagram%.mmd}.svg"
+          done
