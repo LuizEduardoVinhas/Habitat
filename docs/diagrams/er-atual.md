@@ -64,3 +64,4 @@ erDiagram
         int page_number
         string embedding
     }
+```
