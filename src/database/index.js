@@ -28,10 +28,6 @@ const databaseReady = (async () => {
     if (sequelize.getDialect() === 'postgres') await ensureVectorSchema();
     await seedSubjectAreas();
 
-    if (process.env.NODE_ENV !== 'production') {
-      await seedUsers();
-    }
-
     console.log(`✅ Banco de Dados conectado (${sequelize.getDialect()}) e sincronizado com sucesso!`);
   } catch (error) {
     console.error('❌ Erro crítico ao inicializar o banco de dados:', error);
@@ -73,18 +69,6 @@ async function seedSubjectAreas() {
     { code: 'HUMAN_SCIENCES', name: 'Ciências Humanas', color_hex: '#A0522D' },
   ]);
   console.log('🌱 Áreas de conhecimento iniciais populadas com sucesso!');
-}
-
-async function seedUsers() {
-  if ((await User.count()) > 0) return;
-
-  const teacher = await User.create({ email: 'professora@example.com', password: 'professora123', role: 'TEACHER' });
-  await Profile.create({ user_id: teacher.id, full_name: 'Professora Rhuanna Luna', phone: '81-99999-9999', special_needs_notes: null });
-
-  const student = await User.create({ email: 'aluno@example.com', password: 'aluno123', role: 'STUDENT' });
-  await Profile.create({ user_id: student.id, full_name: 'Luiz Silva', phone: '81-99999-9999', special_needs_notes: 'Observações de atendimento adaptado' });
-
-  console.log('👩‍🏫 Usuários iniciais criados com sucesso! (troque as senhas de seed antes de publicar)');
 }
 
 export default databaseReady;

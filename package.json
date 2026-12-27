@@ -8,6 +8,7 @@
     "dev": "concurrently -k \"npm:css:watch\" \"npm:serve\"",
     "preview": "node src/preview.js",
     "teacher:create": "node scripts/create-teacher.js",
+    "seed:development": "node scripts/seed-development.js",
     "css": "tailwindcss -i ./src/styles/input.css -o ./public/css/output.css",
     "css:watch": "tailwindcss -i ./src/styles/input.css -o ./public/css/output.css --watch",
     "css:build": "tailwindcss -i ./src/styles/input.css -o ./public/css/output.css --minify"
