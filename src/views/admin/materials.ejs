@@ -105,7 +105,7 @@
                       <td class="px-3 py-4"><span class="badge <%= t.soft %> <%= t.text %>"><%= mt.area ? mt.area.short || mt.area.name : '—' %></span></td>
                       <td class="px-3 py-4 text-xs"><%= mt.targetName || 'Todos os alunos' %></td>
                       <td class="px-3 py-4 text-xs text-slate-600 whitespace-nowrap"><%= fmtDay(mt.createdAt) %></td>
-                      <td class="px-3 py-4"><a href="<%= mt.file_url %>" target="_blank" rel="noopener" class="btn-outline text-xs" aria-label="Abrir PDF de <%= mt.title %>"><%- icon('eye', 'w-4 h-4') %>Abrir</a></td>
+                      <td class="px-3 py-4"><a href="/materials/<%= mt.id %>/file" target="_blank" rel="noopener" class="btn-outline text-xs" aria-label="Abrir PDF de <%= mt.title %>"><%- icon('eye', 'w-4 h-4') %>Abrir</a></td>
                     </tr>
                   <% }) %>
                 </tbody>

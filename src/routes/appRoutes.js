@@ -19,6 +19,7 @@ router.post('/appointments', AppointmentController.store);
 router.post('/admin/research-blocks', ...teacher, ResearchBlockController.store);
 router.post('/admin/materials', ...teacher, uploadPdf, MaterialController.store);
 router.post('/admin/materials/:id/index', ...teacher, MaterialController.reindex);
+router.get('/materials/:id/file', ensureAuthenticated, MaterialController.download);
 
 // Acrescentadas por exigência das telas (aprovar/cancelar aula e excluir bloqueio)
 router.patch('/admin/appointments/:id/status', ...teacher, AppointmentController.updateStatus);

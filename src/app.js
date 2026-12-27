@@ -36,6 +36,10 @@ class App {
 
     this.app.use(express.json());
     this.app.use(express.urlencoded({ extended: true }));
+    this.app.use((req, res, next) => {
+      if (req.path.startsWith('/uploads/materials/')) return res.status(404).render('error', { code: 404, message: 'Página não encontrada.' });
+      return next();
+    });
     this.app.use(express.static(path.join(__dirname, '../public')));
 
     this.app.use(session({

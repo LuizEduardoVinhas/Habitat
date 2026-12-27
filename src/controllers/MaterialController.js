@@ -4,10 +4,18 @@ import SubjectArea from '../models/SubjectArea.js';
 import User from '../models/User.js';
 import { processarESalvarPDF } from '../services/ragServices.js';
 import path from 'path';
+import { fileURLToPath } from 'url';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const discard = (file) => file && fs.unlink(file.path, () => {});
-const uploadDir = path.resolve('public/uploads/materials');
+const uploadDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data/uploads/materials');
+
+function materialFilePath(fileUrl) {
+  const filename = path.basename(String(fileUrl || '').replace(/\\/g, '/'));
+  if (!filename) return null;
+  const filePath = path.resolve(uploadDir, filename);
+  return filePath.startsWith(`${uploadDir}${path.sep}`) ? filePath : null;
+}
 
 async function indexMaterial(material) {
   material.rag_status = 'PROCESSING';
@@ -64,7 +72,7 @@ class MaterialController {
         subject_area_id: areaId,
         title,
         description,
-        file_url: `/uploads/materials/${file.filename}`,
+        file_url: file.filename,
         target_student_id: target,
         rag_status: 'PROCESSING',
       });
@@ -97,8 +105,8 @@ class MaterialController {
       if (!UUID.test(req.params.id)) return res.status(404).json({ error: 'Material não encontrado.' });
       const material = await Material.findByPk(req.params.id);
       if (!material) return res.status(404).json({ error: 'Material não encontrado.' });
-      const filePath = path.resolve(uploadDir, path.basename(material.file_url));
-      if (!filePath.startsWith(`${uploadDir}${path.sep}`) || !fs.existsSync(filePath)) {
+      const filePath = materialFilePath(material.file_url);
+      if (!filePath || !fs.existsSync(filePath)) {
         return res.status(404).json({ error: 'Arquivo do material não encontrado no servidor.' });
       }
       const result = await indexMaterial(material);
@@ -113,6 +121,30 @@ class MaterialController {
       return res.status(500).json({
         error: error.message || 'Não foi possível indexar o material.',
       });
+    }
+  }
+
+  async download(req, res, next) {
+    try {
+      const { id } = req.params;
+      if (!UUID.test(id)) return res.status(404).render('error', { code: 404, message: 'Arquivo não encontrado.' });
+      const material = await Material.findByPk(id);
+      if (!material) return res.status(404).render('error', { code: 404, message: 'Arquivo não encontrado.' });
+
+      const user = req.session.user;
+      const allowed = user.role === 'TEACHER'
+        || (user.role === 'STUDENT' && (!material.target_student_id || material.target_student_id === user.id));
+      if (!allowed) return res.status(403).render('error', { code: 403, message: 'Você não tem permissão para acessar este material.' });
+
+      const filePath = materialFilePath(material.file_url);
+      if (!filePath || !fs.existsSync(filePath)) {
+        return res.status(404).render('error', { code: 404, message: 'Arquivo não encontrado.' });
+      }
+      return res.download(filePath, `${material.title}.pdf`, (error) => {
+        if (error && !res.headersSent) next(error);
+      });
+    } catch (error) {
+      return next(error);
     }
   }
 }
