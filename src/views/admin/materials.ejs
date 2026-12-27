@@ -28,6 +28,7 @@
             <h2 id="pub-t" class="text-xl font-semibold">Publicar novo material</h2>
             <p class="text-xs text-slate-600 mt-1">PDF de até 25 MB • nome legível recomendado</p>
             <form id="matForm" class="mt-5 space-y-5" novalidate>
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <div>
                 <input id="file" name="file" type="file" accept="application/pdf,.pdf" class="sr-only">
                 <label id="drop" for="file" class="block cursor-pointer rounded-xl border-2 border-dashed border-languages-navy p-6 text-center min-h-[128px] focus-within:ring-2">

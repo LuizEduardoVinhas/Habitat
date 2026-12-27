@@ -11,6 +11,7 @@ import { helpers } from './utils/view-helpers.js';
 import site from './config/site.js';
 import Session from './models/Session.js';
 import SequelizeSessionStore from './stores/SequelizeSessionStore.js';
+import { csrfProtection } from './middlewares/csrfMiddleware.js';
 
 dotenv.config();
 
@@ -61,6 +62,8 @@ class App {
         maxAge: 1000 * 60 * 60 * 24,
       },
     }));
+
+    this.app.use(csrfProtection);
 
     // `user` disponível em todas as views (null quando não há sessão)
     this.app.use((req, res, next) => {

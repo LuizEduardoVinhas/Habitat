@@ -8,6 +8,7 @@
         <h2 id="send-title" class="text-xl font-semibold">Novo envio</h2>
         <p class="mt-2 text-sm text-slate-600">Conte o que você gostaria que a professora analisasse e anexe um arquivo.</p>
         <form id="submissionForm" class="mt-5 space-y-4" enctype="multipart/form-data" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <div>
             <label for="title" class="label">O que você está enviando?</label>
             <input id="title" name="title" class="input" maxlength="160" required placeholder="Ex.: Conteúdo da prova de Ciências">

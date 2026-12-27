@@ -17,6 +17,7 @@
     <h2 id="register-title" class="text-3xl font-light">Criar conta de aluno</h2>
     <p class="mt-2 text-sm text-slate-600">Ao concluir, os dados do aluno e do responsável ficam salvos no Habitat e vinculados às solicitações de aula. O responsável não precisa criar outro login.</p>
     <form id="registerForm" class="mt-6 space-y-4" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <div>
         <label for="full_name" class="label">Nome completo do aluno</label>
         <input id="full_name" name="full_name" class="input" autocomplete="name" maxlength="255" required>

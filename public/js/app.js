@@ -15,9 +15,14 @@
 
     api: async function (url, opts) {
       opts = opts || {};
-      var o = { method: opts.method || 'GET', headers: { Accept: 'application/json' }, credentials: 'same-origin' };
+      var csrf = document.querySelector('meta[name="csrf-token"]');
+      var csrfToken = csrf ? csrf.getAttribute('content') : '';
+      var o = { method: opts.method || 'GET', headers: { Accept: 'application/json', 'X-CSRF-Token': csrfToken }, credentials: 'same-origin' };
       if (opts.json) { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(opts.json); }
-      if (opts.form) { o.body = opts.form; }
+      if (opts.form) {
+        if (typeof opts.form.append === 'function' && !opts.form.has('_csrf')) opts.form.append('_csrf', csrfToken);
+        o.body = opts.form;
+      }
       var res = await fetch(url, o);
       var data = {};
       try { data = await res.json(); } catch (e) { /* resposta sem corpo */ }

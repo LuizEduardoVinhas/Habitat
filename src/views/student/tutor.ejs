@@ -21,6 +21,7 @@
         </div>
         <div id="chatError" role="alert" hidden class="mx-5 mb-4"></div>
         <form id="chatForm" class="border-t border-slate-200 p-4">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <label for="question" class="label">Sua pergunta</label>
           <div class="flex items-end gap-3">
             <textarea id="question" name="question" class="input min-h-[56px] resize-y" rows="2" maxlength="1200" required placeholder="Ex.: Como funciona a fotossíntese no material da aula?"></textarea>

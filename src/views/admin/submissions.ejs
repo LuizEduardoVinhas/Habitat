@@ -21,6 +21,7 @@
               <span class="text-xs text-slate-600">Você pode enviar uma orientação ou sugestão de revisão para o aluno.</span>
             </div>
             <form class="reviewForm mt-5 border-t border-slate-100 pt-5 space-y-3" data-id="<%= item.id %>">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <label class="label" for="response-<%= item.id %>">Resposta para <%= name %></label>
               <textarea id="response-<%= item.id %>" name="teacher_response" class="input" rows="3" maxlength="4000" required placeholder="Escreva sua análise, orientação ou sugestão de estudo."><%= item.teacher_response || '' %></textarea>
               <div class="flex flex-wrap items-center justify-between gap-3">
