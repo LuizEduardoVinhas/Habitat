@@ -67,6 +67,14 @@ Para criar a conta da professora no setup inicial:
 npm run teacher:create
 ```
 
+O comando solicita e confirma uma senha no terminal; não existe senha padrão.
+
+Um usuário de desenvolvimento opcional só pode ser criado por comando explícito e exige variáveis locais:
+```bash
+npm run seed:development
+```
+Defina `DEVELOPMENT_SEED_EMAIL`, `DEVELOPMENT_SEED_PASSWORD`, `DEVELOPMENT_SEED_ROLE` e `DEVELOPMENT_SEED_FULL_NAME` no `.env` local. Sem todas elas, nenhum usuário é criado e o comando informa o que falta.
+
 ## Funcionalidades
 
 - Página pública Habitat, disciplinas, metodologia e formulário de aula avaliativa.

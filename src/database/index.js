@@ -8,9 +8,11 @@ import Appointment from '../models/Appointment.js';
 import ResearchBlock from '../models/ResearchBlock.js';
 import Material from '../models/Material.js';
 import Submission from '../models/Submission.js';
+import Session from '../models/Session.js';
+import GuardianStudent from '../models/GuardianStudent.js';
 import { ensureVectorSchema } from '../services/ragServices.js';
 
-const models = [User, Profile, SubjectArea, Appointment, ResearchBlock, Material, Submission];
+const models = [User, Profile, SubjectArea, Appointment, ResearchBlock, Material, Submission, Session, GuardianStudent];
 
 const databaseReady = (async () => {
   try {
@@ -25,10 +27,6 @@ const databaseReady = (async () => {
     await ensureMaterialRagFields();
     if (sequelize.getDialect() === 'postgres') await ensureVectorSchema();
     await seedSubjectAreas();
-
-    if (process.env.NODE_ENV !== 'production') {
-      await seedUsers();
-    }
 
     console.log(`✅ Banco de Dados conectado (${sequelize.getDialect()}) e sincronizado com sucesso!`);
   } catch (error) {
@@ -71,18 +69,6 @@ async function seedSubjectAreas() {
     { code: 'HUMAN_SCIENCES', name: 'Ciências Humanas', color_hex: '#A0522D' },
   ]);
   console.log('🌱 Áreas de conhecimento iniciais populadas com sucesso!');
-}
-
-async function seedUsers() {
-  if ((await User.count()) > 0) return;
-
-  const teacher = await User.create({ email: 'professora@example.com', password: 'professora123', role: 'TEACHER' });
-  await Profile.create({ user_id: teacher.id, full_name: 'Professora Rhuanna Luna', phone: '81-99999-9999', special_needs_notes: null });
-
-  const student = await User.create({ email: 'aluno@example.com', password: 'aluno123', role: 'STUDENT' });
-  await Profile.create({ user_id: student.id, full_name: 'Luiz Silva', phone: '81-99999-9999', special_needs_notes: 'Observações de atendimento adaptado' });
-
-  console.log('👩‍🏫 Usuários iniciais criados com sucesso! (troque as senhas de seed antes de publicar)');
 }
 
 export default databaseReady;

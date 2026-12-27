@@ -39,8 +39,8 @@
           <% } %>
 
           <h3 class="mt-10 text-xl font-semibold <%= _t.text %>">Material completo</h3>
-          <object data="<%= material.file_url %>" type="application/pdf" class="mt-4 w-full h-[70vh] rounded-xl border border-slate-200 bg-slate-50" aria-label="PDF: <%= material.title %>">
-            <p class="p-6 text-sm">Seu navegador não mostra PDFs aqui. <a class="underline font-semibold" href="<%= material.file_url %>" download>Baixe o arquivo</a> para ler.</p>
+          <object data="/materials/<%= material.id %>/file" type="application/pdf" class="mt-4 w-full h-[70vh] rounded-xl border border-slate-200 bg-slate-50" aria-label="PDF: <%= material.title %>">
+            <p class="p-6 text-sm">Seu navegador não mostra PDFs aqui. <a class="underline font-semibold" href="/materials/<%= material.id %>/file" download>Baixe o arquivo</a> para ler.</p>
           </object>
 
           <section class="mt-8 rounded-xl bg-[#E8EDF4] p-6" aria-labelledby="pausa-t" data-decor>
@@ -60,7 +60,7 @@
             </ul>
             <p class="hint mt-4 bg-[#E8F0EB]"><%- icon('lightbulb', 'w-4 h-4 mt-0.5 shrink-0 text-nature-botanic') %>Se o foco cair, marque onde parou. Retomar também é progresso.</p>
           </section>
-          <a href="<%= material.file_url %>" download class="btn-outline w-full"><%- icon('download', 'w-5 h-5') %>Baixar PDF original</a>
+          <a href="/materials/<%= material.id %>/file" download class="btn-outline w-full"><%- icon('download', 'w-5 h-5') %>Baixar PDF original</a>
           <section class="card p-5" aria-labelledby="atalhos-t">
             <h2 id="atalhos-t" class="text-sm font-semibold">Atalhos de leitura</h2>
             <ul class="mt-3 space-y-1.5 text-xs text-slate-600">

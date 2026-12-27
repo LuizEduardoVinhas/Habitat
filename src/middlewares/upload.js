@@ -4,7 +4,7 @@ import fs from 'fs';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 
-const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../public/uploads/materials');
+const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data/uploads/materials');
 fs.mkdirSync(dir, { recursive: true });
 const submissionDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data/uploads/submissions');
 fs.mkdirSync(submissionDir, { recursive: true });

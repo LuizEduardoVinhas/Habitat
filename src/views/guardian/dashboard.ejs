@@ -1,0 +1,46 @@
+<%- include('../layouts/header', { title: 'Acompanhamento' }) %>
+<div class="lg:flex">
+  <%- include('../layouts/sidebar', { active: 'home' }) %>
+  <div class="flex-1 min-w-0">
+    <%- include('../layouts/topbar', { heading: 'Acompanhamento', sub: 'Visão somente leitura do aluno vinculado' }) %>
+    <main id="conteudo" class="p-6 lg:p-8 space-y-6">
+      <% if (!students.length) { %>
+        <section class="card p-6">Nenhum aluno vinculado à sua conta.</section>
+      <% } else { %>
+        <section class="card p-5">
+          <label class="label" for="guardianStudent">Aluno vinculado</label>
+          <select id="guardianStudent" class="input" onchange="location.href='/guardian/dashboard/' + this.value">
+            <% students.forEach(function (item) { %>
+              <option value="<%= item.id %>" <%= student && item.id === student.id ? 'selected' : '' %>><%= item.name %></option>
+            <% }) %>
+          </select>
+        </section>
+
+        <section class="card p-5">
+          <h2 class="text-xl font-semibold">Agenda</h2>
+          <% if (!appointments.length) { %><p class="mt-3 text-sm text-slate-600">Nenhuma aula encontrada.</p><% } %>
+          <% appointments.forEach(function (appointment) { %>
+            <p class="mt-3 text-sm"><%= fmtDayYear(appointment.start_time) %> • <%= fmtTime(appointment.start_time) %> — <%= appointment.status %></p>
+          <% }) %>
+        </section>
+
+        <section class="card p-5">
+          <h2 class="text-xl font-semibold">Materiais</h2>
+          <% if (!materials.length) { %><p class="mt-3 text-sm text-slate-600">Nenhum material disponível.</p><% } %>
+          <% materials.forEach(function (material) { %>
+            <a class="mt-3 block text-sm underline" href="/materials/<%= material.id %>/file"><%= material.title %></a>
+          <% }) %>
+        </section>
+
+        <section class="card p-5">
+          <h2 class="text-xl font-semibold">Envios</h2>
+          <% if (!submissions.length) { %><p class="mt-3 text-sm text-slate-600">Nenhum envio encontrado.</p><% } %>
+          <% submissions.forEach(function (submission) { %>
+            <p class="mt-3 text-sm"><%= submission.title %> — <%= submission.status %></p>
+          <% }) %>
+        </section>
+      <% } %>
+    </main>
+  </div>
+</div>
+<%- include('../layouts/end') %>

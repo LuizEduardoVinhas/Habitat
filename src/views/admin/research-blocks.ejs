@@ -25,6 +25,7 @@
             <h2 id="criar-t" class="text-xl font-semibold">Criar bloqueio</h2>
             <p class="text-xs text-slate-600 mt-1">O período ficará indisponível para alunos.</p>
             <form id="blockForm" class="mt-5 space-y-4" novalidate>
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <div><label for="bStart" class="label">Início</label><input id="bStart" type="datetime-local" step="900" class="input" required></div>
               <div><label for="bEnd" class="label">Término</label><input id="bEnd" type="datetime-local" step="900" class="input" required></div>
               <div><label for="bReason" class="label">Motivo</label><input id="bReason" class="input" maxlength="200" value="Pesquisa Científica UFPE"></div>
