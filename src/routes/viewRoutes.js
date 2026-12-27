@@ -7,6 +7,7 @@ import Appointment from '../models/Appointment.js';
 import ResearchBlock from '../models/ResearchBlock.js';
 import Material from '../models/Material.js';
 import Submission from '../models/Submission.js';
+import GuardianStudent from '../models/GuardianStudent.js';
 import { AREAS, parseNotes, dayKey, fmtTime, weekdayIdx } from '../utils/view-helpers.js';
 import { SLOTS } from '../controllers/AppointmentController.js';
 
@@ -18,7 +19,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const page = (roles) => (req, res, next) => {
   const u = req.session?.user;
   if (!u) return res.redirect('/login');
-  if (roles && !roles.includes(u.role)) return res.redirect(u.role === 'TEACHER' ? '/admin/dashboard' : '/student/dashboard');
+  if (roles && !roles.includes(u.role)) return res.redirect(u.role === 'TEACHER' ? '/admin/dashboard' : u.role === 'GUARDIAN' ? '/guardian/dashboard' : '/student/dashboard');
   return next();
 };
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -88,13 +89,13 @@ router.get('/', wrap(async (req, res) => {
 
 router.get('/login', (req, res) => {
   const u = req.session?.user;
-  if (u) return res.redirect(u.role === 'TEACHER' ? '/admin/dashboard' : '/student/dashboard');
+  if (u) return res.redirect(u.role === 'TEACHER' ? '/admin/dashboard' : u.role === 'GUARDIAN' ? '/guardian/dashboard' : '/student/dashboard');
   return res.render('auth/login');
 });
 
 router.get('/cadastro', (req, res) => {
   const u = req.session?.user;
-  if (u) return res.redirect(u.role === 'TEACHER' ? '/admin/dashboard' : '/student/dashboard');
+  if (u) return res.redirect(u.role === 'TEACHER' ? '/admin/dashboard' : u.role === 'GUARDIAN' ? '/guardian/dashboard' : '/student/dashboard');
   return res.render('auth/register');
 });
 
@@ -130,6 +131,35 @@ router.get('/agendar', wrap(async (req, res) => {
 }));
 
 /* ---------- aluno ---------- */
+router.get('/guardian/dashboard/:studentId?', page(['GUARDIAN']), wrap(async (req, res) => {
+  const guardianId = req.session.user.id;
+  const links = await GuardianStudent.findAll({ where: { guardian_id: guardianId }, raw: true });
+  const studentIds = links.map((link) => link.student_id);
+  if (!studentIds.length) return res.render('guardian/dashboard', { students: [], student: null, appointments: [], materials: [], submissions: [] });
+
+  const requestedId = req.params.studentId || studentIds[0];
+  if (!studentIds.includes(requestedId)) return res.status(403).render('error', { code: 403, message: 'Você não tem permissão para acessar este aluno.' });
+
+  const [students, appointments, materials, submissions] = await Promise.all([
+    User.findAll({ where: { id: { [Op.in]: studentIds }, role: 'STUDENT' }, include: [{ model: Profile, as: 'profile' }], order: [['email', 'ASC']] }),
+    Appointment.findAll({ where: { student_id: requestedId, status: { [Op.ne]: 'CANCELLED' } }, order: [['start_time', 'ASC']], raw: true }),
+    Material.findAll({
+      where: { [Op.or]: [{ target_student_id: null }, { target_student_id: requestedId }] },
+      order: [['createdAt', 'DESC']],
+      raw: true,
+    }),
+    Submission.findAll({ where: { student_id: requestedId }, order: [['createdAt', 'DESC']], raw: true }),
+  ]);
+  const student = students.find((item) => item.id === requestedId);
+  res.render('guardian/dashboard', {
+    students: students.map((item) => ({ id: item.id, name: item.profile?.full_name || item.email, email: item.email })),
+    student: student ? { id: student.id, name: student.profile?.full_name || student.email, email: student.email } : null,
+    appointments,
+    materials,
+    submissions,
+  });
+}));
+
 router.get('/student/dashboard', page(['STUDENT']), wrap(async (req, res) => {
   const uid = req.session.user.id;
   const ctx = await loadCtx();

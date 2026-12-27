@@ -7,6 +7,7 @@ import MaterialController from '../controllers/MaterialController.js';
 import SubmissionController from '../controllers/SubmissionController.js';
 import ChatController from '../controllers/ChatController.js';
 import { csrfMultipartProtection } from '../middlewares/csrfMiddleware.js';
+import GuardianController from '../controllers/GuardianController.js';
 
 const router = Router();
 const teacher = [ensureAuthenticated, ensureRole(['TEACHER'])];
@@ -20,6 +21,7 @@ router.post('/appointments', AppointmentController.store);
 router.post('/admin/research-blocks', ...teacher, ResearchBlockController.store);
 router.post('/admin/materials', ...teacher, uploadPdf, csrfMultipartProtection, MaterialController.store);
 router.post('/admin/materials/:id/index', ...teacher, MaterialController.reindex);
+router.post('/admin/guardians', ...teacher, GuardianController.store);
 router.get('/materials/:id/file', ensureAuthenticated, MaterialController.download);
 
 // Acrescentadas por exigência das telas (aprovar/cancelar aula e excluir bloqueio)

@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded', function () {
           localStorage.removeItem('habitat.rememberEnabled');
         }
       } catch (_) {}
-      location.href = data.user.role === 'TEACHER' ? '/admin/dashboard' : '/student/dashboard';
+      location.href = data.user.role === 'TEACHER' ? '/admin/dashboard' : data.user.role === 'GUARDIAN' ? '/guardian/dashboard' : '/student/dashboard';
     } catch (ex) {
       ST.alert(err, ex.message);
       btn.disabled = false;

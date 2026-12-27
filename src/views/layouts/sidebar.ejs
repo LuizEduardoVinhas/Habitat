@@ -1,5 +1,6 @@
 <%
   const _t = !!user && user.role === 'TEACHER';
+  const _g = !!user && user.role === 'GUARDIAN';
   const _a = (typeof active !== 'undefined') ? active : '';
   const _nav = _t ? [
     { k: 'home', label: 'Início', href: '/admin/dashboard', icon: 'layout-grid' },
@@ -8,6 +9,8 @@
     { k: 'materials', label: 'Materiais', href: '/admin/materials', icon: 'library' },
     { k: 'submissions', label: 'Envios dos alunos', href: '/admin/submissions', icon: 'inbox' },
     { k: 'students', label: 'Alunos', href: '/admin/students', icon: 'users' }
+  ] : _g ? [
+    { k: 'home', label: 'Visão do aluno', href: '/guardian/dashboard', icon: 'layout-grid' }
   ] : [
     { k: 'home', label: 'Início', href: '/student/dashboard', icon: 'layout-grid' },
     { k: 'materials', label: 'Meus materiais', href: '/student/dashboard#materiais', icon: 'library' },

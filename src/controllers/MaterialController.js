@@ -5,6 +5,7 @@ import User from '../models/User.js';
 import { processarESalvarPDF } from '../services/ragServices.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import GuardianStudent from '../models/GuardianStudent.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const discard = (file) => file && fs.unlink(file.path, () => {});
@@ -132,8 +133,20 @@ class MaterialController {
       if (!material) return res.status(404).render('error', { code: 404, message: 'Arquivo não encontrado.' });
 
       const user = req.session.user;
+      let guardianHasStudent = false;
+      let guardianLinked = false;
+      if (user.role === 'GUARDIAN') {
+        guardianHasStudent = !!await GuardianStudent.findOne({ where: { guardian_id: user.id } });
+        guardianLinked = !!await GuardianStudent.findOne({
+          where: {
+            guardian_id: user.id,
+            student_id: material.target_student_id || null,
+          },
+        });
+      }
       const allowed = user.role === 'TEACHER'
-        || (user.role === 'STUDENT' && (!material.target_student_id || material.target_student_id === user.id));
+        || (user.role === 'STUDENT' && (!material.target_student_id || material.target_student_id === user.id))
+        || (user.role === 'GUARDIAN' && ((material.target_student_id ? guardianLinked : guardianHasStudent)));
       if (!allowed) return res.status(403).render('error', { code: 403, message: 'Você não tem permissão para acessar este material.' });
 
       const filePath = materialFilePath(material.file_url);

@@ -7,7 +7,7 @@ export const ensureRole = (roles) => (req, res, next) => {
   const user = req.session?.user;
   if (!user) return res.redirect('/login');
   if (!roles.includes(user.role)) {
-    return res.redirect(user.role === 'TEACHER' ? '/admin/dashboard' : '/student/dashboard');
+    return res.redirect(user.role === 'TEACHER' ? '/admin/dashboard' : user.role === 'GUARDIAN' ? '/guardian/dashboard' : '/student/dashboard');
   }
   return next();
 };
