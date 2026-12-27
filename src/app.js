@@ -9,6 +9,8 @@ import appRoutes from './routes/appRoutes.js';
 import viewRoutes from './routes/viewRoutes.js';
 import { helpers } from './utils/view-helpers.js';
 import site from './config/site.js';
+import Session from './models/Session.js';
+import SequelizeSessionStore from './stores/SequelizeSessionStore.js';
 
 dotenv.config();
 
@@ -24,10 +26,15 @@ class App {
   }
 
   middlewares() {
-    const sessionSecret = process.env.SESSION_SECRET || process.env.APP_SECRET;
-    if (process.env.NODE_ENV === 'production' && (!sessionSecret || sessionSecret.length < 32)) {
-      throw new Error('Configure SESSION_SECRET com pelo menos 32 caracteres em produção.');
+    if (process.env.NODE_ENV === 'production') this.app.set('trust proxy', 1);
+    const productionSecret = [process.env.SESSION_SECRET, process.env.APP_SECRET]
+      .find((secret) => secret && secret.length >= 32);
+    if (process.env.NODE_ENV === 'production' && !productionSecret) {
+      throw new Error('SESSION_SECRET ou APP_SECRET ausente ou com menos de 32 caracteres em production.');
     }
+    const sessionSecret = process.env.NODE_ENV === 'production'
+      ? productionSecret
+      : (process.env.SESSION_SECRET || process.env.APP_SECRET);
 
     // Motor de visualização (EJS) + helpers disponíveis em todas as views
     this.app.set('view engine', 'ejs');
@@ -44,10 +51,11 @@ class App {
 
     this.app.use(session({
       secret: sessionSecret || 'minhachavesecretaultrasegura123',
+      store: new SequelizeSessionStore(Session),
       resave: false,
       saveUninitialized: false,
       cookie: {
-        secure: false,               // true em produção (HTTPS)
+        secure: process.env.NODE_ENV === 'production',
         httpOnly: true,
         sameSite: 'lax',
         maxAge: 1000 * 60 * 60 * 24,

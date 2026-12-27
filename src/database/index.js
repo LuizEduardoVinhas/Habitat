@@ -8,9 +8,10 @@ import Appointment from '../models/Appointment.js';
 import ResearchBlock from '../models/ResearchBlock.js';
 import Material from '../models/Material.js';
 import Submission from '../models/Submission.js';
+import Session from '../models/Session.js';
 import { ensureVectorSchema } from '../services/ragServices.js';
 
-const models = [User, Profile, SubjectArea, Appointment, ResearchBlock, Material, Submission];
+const models = [User, Profile, SubjectArea, Appointment, ResearchBlock, Material, Submission, Session];
 
 const databaseReady = (async () => {
   try {
