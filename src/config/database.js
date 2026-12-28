@@ -13,19 +13,23 @@ const commonOptions = {
 };
 
 const databaseUrl = process.env.DATABASE_URL ? new URL(process.env.DATABASE_URL) : null;
+const sslMode = databaseUrl?.searchParams.get('sslmode');
 databaseUrl?.searchParams.delete('sslmode');
+const useSsl = sslMode && sslMode !== 'disable';
 
 const sequelize = databaseUrl
   ? new Sequelize(databaseUrl.toString(), {
     ...commonOptions,
     dialect: 'postgres',
     protocol: 'postgres',
-    dialectOptions: {
-      ssl: {
-        require: true,
-        rejectUnauthorized: true,
+    ...(useSsl ? {
+      dialectOptions: {
+        ssl: {
+          require: true,
+          rejectUnauthorized: true,
+        },
       },
-    },
+    } : {}),
   })
   : new Sequelize({
     ...commonOptions,

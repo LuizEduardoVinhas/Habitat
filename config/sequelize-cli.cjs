@@ -6,31 +6,29 @@ const common = {
 
 if (process.env.DATABASE_URL) {
   const url = new URL(process.env.DATABASE_URL);
+  const sslMode = url.searchParams.get('sslmode');
   url.searchParams.delete('sslmode');
+  const sslOptions = sslMode && sslMode !== 'disable'
+    ? { dialectOptions: { ssl: { require: true, rejectUnauthorized: true } } }
+    : {};
   module.exports = {
     development: {
       ...common,
       url: url.toString(),
       dialect: 'postgres',
-      dialectOptions: {
-        ssl: { require: true, rejectUnauthorized: true },
-      },
+      ...sslOptions,
     },
     test: {
       ...common,
       url: url.toString(),
       dialect: 'postgres',
-      dialectOptions: {
-        ssl: { require: true, rejectUnauthorized: true },
-      },
+      ...sslOptions,
     },
     production: {
       ...common,
       url: url.toString(),
       dialect: 'postgres',
-      dialectOptions: {
-        ssl: { require: true, rejectUnauthorized: true },
-      },
+      ...sslOptions,
     },
   };
 } else {
