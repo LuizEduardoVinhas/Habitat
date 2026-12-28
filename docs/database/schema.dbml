@@ -143,16 +143,16 @@ Table rag_document_chunks {
   Note: 'Trechos vetoriais de materiais usados pelo assistente de estudos com pgvector.'
 }
 
-Ref: profiles.user_id - users.id
-Ref: appointments.student_id > users.id
-Ref: appointments.subject_area_id > subject_areas.id
-Ref: research_blocks.teacher_id > users.id
-Ref: materials.subject_area_id > subject_areas.id
-Ref: materials.target_student_id > users.id
-Ref: submissions.student_id > users.id
-Ref: submissions.teacher_id > users.id
-Ref: guardian_students.guardian_id > users.id
-Ref: guardian_students.student_id > users.id
+Ref: profiles.user_id - users.id [delete: cascade]
+Ref: appointments.student_id > users.id [delete: set null]
+Ref: appointments.subject_area_id > subject_areas.id [delete: restrict]
+Ref: research_blocks.teacher_id > users.id [delete: cascade]
+Ref: materials.subject_area_id > subject_areas.id [delete: restrict]
+Ref: materials.target_student_id > users.id [delete: set null]
+Ref: submissions.student_id > users.id [delete: cascade]
+Ref: submissions.teacher_id > users.id [delete: set null]
+Ref: guardian_students.guardian_id > users.id [delete: cascade]
+Ref: guardian_students.student_id > users.id [delete: cascade]
 Ref: rag_document_chunks.material_id > materials.id [delete: cascade]
 Ref: rag_document_chunks.subject_area_id > subject_areas.id [delete: cascade]
 Ref: rag_document_chunks.target_student_id > users.id [delete: cascade]
