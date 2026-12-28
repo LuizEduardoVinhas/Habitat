@@ -9,3 +9,6 @@ public/uploads/
 cookie.txt
 npm-debug.log*
 yarn-debug.log*
+backups/
+*.dump
+habitat-backups/
