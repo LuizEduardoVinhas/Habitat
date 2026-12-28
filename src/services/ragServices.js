@@ -15,7 +15,6 @@ const MAX_CONTEXT_CHARS = 18000;
 const MAX_CHUNKS_PER_DOCUMENT = 1000;
 
 let pool;
-let schemaReady;
 let embeddings;
 
 function getPool() {
@@ -51,44 +50,6 @@ function getEmbeddings() {
   return embeddings;
 }
 
-export async function ensureVectorSchema() {
-  if (!schemaReady) {
-    schemaReady = (async () => {
-      const db = getPool();
-      await db.query('CREATE EXTENSION IF NOT EXISTS vector');
-      await db.query(`
-        CREATE TABLE IF NOT EXISTS rag_document_chunks (
-          id BIGSERIAL PRIMARY KEY,
-          material_id UUID NOT NULL REFERENCES materials(id) ON DELETE CASCADE,
-          subject_area_id UUID NOT NULL REFERENCES subject_areas(id) ON DELETE CASCADE,
-          target_student_id UUID REFERENCES users(id) ON DELETE CASCADE,
-          title VARCHAR(160) NOT NULL,
-          content TEXT NOT NULL,
-          page_number INTEGER,
-          embedding VECTOR(${EMBEDDING_DIMENSIONS}) NOT NULL,
-          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-        )
-      `);
-      await db.query(`
-        CREATE INDEX IF NOT EXISTS rag_document_chunks_material_idx
-        ON rag_document_chunks (material_id)
-      `);
-      await db.query(`
-        CREATE INDEX IF NOT EXISTS rag_document_chunks_student_idx
-        ON rag_document_chunks (target_student_id)
-      `);
-      await db.query(`
-        CREATE INDEX IF NOT EXISTS rag_document_chunks_embedding_idx
-        ON rag_document_chunks USING hnsw (embedding vector_cosine_ops)
-      `);
-    })().catch((error) => {
-      schemaReady = null;
-      throw error;
-    });
-  }
-  await schemaReady;
-}
-
 export async function processarESalvarPDF(filePath, {
   materialId,
   title,
@@ -99,7 +60,6 @@ export async function processarESalvarPDF(filePath, {
     throw new Error('Informe o material, título e área para indexar o PDF.');
   }
   const model = getEmbeddings();
-  await ensureVectorSchema();
 
   const parser = new PDFParse({ data: await fs.readFile(filePath) });
   let documents;
@@ -167,7 +127,6 @@ export async function processarESalvarPDF(filePath, {
 export async function perguntarAoAgente(question, studentId) {
   if (!studentId) throw new Error('Não foi possível identificar a conta do aluno.');
   const model = getEmbeddings();
-  await ensureVectorSchema();
   const queryVector = await model.embedQuery(question);
   const db = getPool();
   const result = await db.query(

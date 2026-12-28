@@ -1,4 +1,3 @@
-import { DataTypes } from 'sequelize';
 import sequelize from '../config/database.js';
 
 import User from '../models/User.js';
@@ -10,65 +9,44 @@ import Material from '../models/Material.js';
 import Submission from '../models/Submission.js';
 import Session from '../models/Session.js';
 import GuardianStudent from '../models/GuardianStudent.js';
-import { ensureVectorSchema } from '../services/ragServices.js';
 
 const models = [User, Profile, SubjectArea, Appointment, ResearchBlock, Material, Submission, Session, GuardianStudent];
 
 const databaseReady = (async () => {
   try {
+    await sequelize.authenticate();
+
+    const tables = await sequelize.getQueryInterface().showAllTables();
+    const tableNames = new Set(tables.map((table) => typeof table === 'string' ? table : table.tableName));
+    const requiredTables = [
+      'SequelizeMeta',
+      'users',
+      'profiles',
+      'subject_areas',
+      'appointments',
+      'research_blocks',
+      'materials',
+      'submissions',
+      'sessions',
+      'guardian_students',
+    ];
+    if (sequelize.getDialect() === 'postgres') requiredTables.push('rag_document_chunks');
+    const missingTables = requiredTables.filter((table) => !tableNames.has(table));
+    if (missingTables.length) {
+      throw new Error('O banco não possui migrations aplicadas. Execute "npm run db:migrate" antes de iniciar o servidor.');
+    }
+
     models.forEach((model) => model.init(sequelize));
     models.forEach((model) => {
       if (model.associate) model.associate(sequelize.models);
     });
 
-    await sequelize.authenticate();
-    await sequelize.sync();
-    await ensureGuardianProfileFields();
-    await ensureMaterialRagFields();
-    if (sequelize.getDialect() === 'postgres') await ensureVectorSchema();
-    await seedSubjectAreas();
-
-    console.log(`✅ Banco de Dados conectado (${sequelize.getDialect()}) e sincronizado com sucesso!`);
+    console.log(`✅ Banco de Dados conectado (${sequelize.getDialect()}) com migrations aplicadas.`);
   } catch (error) {
-    console.error('❌ Erro crítico ao inicializar o banco de dados:', error);
+    if (error.message?.includes('npm run db:migrate')) throw error;
+    console.error('❌ Erro crítico ao inicializar o banco de dados:', error.message);
     throw error;
   }
 })();
-
-async function ensureGuardianProfileFields() {
-  const queryInterface = sequelize.getQueryInterface();
-  const columns = await queryInterface.describeTable('profiles');
-  const additions = {
-    guardian_name: { type: DataTypes.STRING(255), allowNull: true },
-    guardian_phone: { type: DataTypes.STRING(50), allowNull: true },
-    guardian_relationship: { type: DataTypes.STRING(80), allowNull: true },
-  };
-  for (const [name, definition] of Object.entries(additions)) {
-    if (!columns[name]) await queryInterface.addColumn('profiles', name, definition);
-  }
-}
-
-async function ensureMaterialRagFields() {
-  const queryInterface = sequelize.getQueryInterface();
-  const columns = await queryInterface.describeTable('materials');
-  const additions = {
-    rag_status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'NOT_INDEXED' },
-    rag_error: { type: DataTypes.TEXT, allowNull: true },
-    rag_chunks: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
-  };
-  for (const [name, definition] of Object.entries(additions)) {
-    if (!columns[name]) await queryInterface.addColumn('materials', name, definition);
-  }
-}
-
-async function seedSubjectAreas() {
-  if ((await SubjectArea.count()) > 0) return;
-  await SubjectArea.bulkCreate([
-    { code: 'NATURAL_SCIENCES', name: 'Ciências da Natureza', color_hex: '#2E5A44' },
-    { code: 'LANGUAGES', name: 'Linguagens', color_hex: '#1E3A5F' },
-    { code: 'HUMAN_SCIENCES', name: 'Ciências Humanas', color_hex: '#A0522D' },
-  ]);
-  console.log('🌱 Áreas de conhecimento iniciais populadas com sucesso!');
-}
 
 export default databaseReady;

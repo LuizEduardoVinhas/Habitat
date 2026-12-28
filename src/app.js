@@ -102,7 +102,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     app.listen(port, () => {
       console.log(`Servidor Habitat rodando em http://localhost:${port}`);
     });
-  } catch {
+  } catch (error) {
+    console.error(error.message || error);
     process.exitCode = 1;
   }
 }

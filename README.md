@@ -17,7 +17,7 @@ Conceito e escopo da v1 em `docs/concept-and-v1.md`, requisitos em `docs/require
 **Planejado, não implementado:**
 - Front React + Vite + TypeScript com PWA, e app mobile depois.
 - Papel de responsável com conta própria.
-- Migrations versionadas, testes automatizados, observabilidade e deploy.
+- Testes automatizados, observabilidade e deploy.
 - O sistema não está em produção.
 
 ## Requisitos
@@ -48,7 +48,12 @@ cp .env.example .env
 npm start
 ```
 
-O servidor inicia em `http://localhost:3000`. Sem `DATABASE_URL`, o projeto usa SQLite em `data/saas-teacher.sqlite` e o assistente de IA não funciona. Com `DATABASE_URL`, conecta ao PostgreSQL com TLS; o schema e a extensão pgvector são preparados durante a inicialização. O assistente também exige a chave do provedor no `.env`; chave ausente ou inválida significa assistente indisponível, não execução completa.
+Antes de iniciar pela primeira vez, aplique as migrations versionadas:
+```bash
+npm run db:migrate
+```
+
+O servidor inicia em `http://localhost:3000` após as migrations. Sem `DATABASE_URL`, o projeto usa SQLite em `data/saas-teacher.sqlite` e o assistente de IA não funciona. Com `DATABASE_URL`, conecta ao PostgreSQL com TLS e a migration cria a tabela vetorial com pgvector quando o servidor PostgreSQL oferece a extensão. O servidor não cria ou altera tabelas durante a inicialização. O assistente também exige a chave do provedor no `.env`; chave ausente ou inválida significa assistente indisponível, não execução completa.
 
 Para desenvolver com o servidor e a compilação de CSS em modo de observação:
 ```bash
