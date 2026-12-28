@@ -17,7 +17,7 @@ Conceito e escopo da v1 em `docs/concept-and-v1.md`, requisitos em `docs/require
 **Planejado, não implementado:**
 - Front React + Vite + TypeScript com PWA, e app mobile depois.
 - Papel de responsável com conta própria.
-- Migrations versionadas, testes automatizados, observabilidade e deploy.
+- Testes automatizados, observabilidade e deploy.
 - O sistema não está em produção.
 
 ## Requisitos
@@ -48,7 +48,26 @@ cp .env.example .env
 npm start
 ```
 
-O servidor inicia em `http://localhost:3000`. Sem `DATABASE_URL`, o projeto usa SQLite em `data/saas-teacher.sqlite` e o assistente de IA não funciona. Com `DATABASE_URL`, conecta ao PostgreSQL com TLS; o schema e a extensão pgvector são preparados durante a inicialização. O assistente também exige a chave do provedor no `.env`; chave ausente ou inválida significa assistente indisponível, não execução completa.
+Antes de iniciar pela primeira vez, aplique as migrations versionadas:
+```bash
+npm run db:migrate
+```
+
+O servidor inicia em `http://localhost:3000` após as migrations. Sem `DATABASE_URL`, o projeto usa SQLite em `data/saas-teacher.sqlite` e o assistente de IA não funciona. Com `DATABASE_URL`, conecta ao PostgreSQL com TLS e a migration cria a tabela vetorial com pgvector quando o servidor PostgreSQL oferece a extensão. O servidor não cria ou altera tabelas durante a inicialização. O assistente também exige a chave do provedor no `.env`; chave ausente ou inválida significa assistente indisponível, não execução completa.
+
+### PostgreSQL local com pgvector
+
+1. Copie `.env.example` para `.env` e defina `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` e `DATABASE_URL`. A URL deve usar os mesmos valores do PostgreSQL e `sslmode=disable` para o banco local, por exemplo:
+   ```text
+   postgresql://habitat:<POSTGRES_PASSWORD>@localhost:<POSTGRES_PORT>/habitat?sslmode=disable
+   ```
+   Não publique a senha ou o `.env` preenchido.
+2. `docker compose up -d postgres` cria/inicia o contêiner PostgreSQL pgvector em segundo plano e mantém os dados no volume nomeado `habitat_pgdata`.
+3. `docker compose ps postgres` confirma o estado do contêiner; use `docker compose logs postgres` para diagnosticar a inicialização.
+4. `npm run db:migrate` conecta usando `DATABASE_URL` e aplica o schema completo, inclusive pgvector e a tabela vetorial.
+5. `npm start` inicia o Habitat sobre o PostgreSQL migrado.
+
+O Compose lê nome do banco, usuário e senha de `.env` local; a porta pode ser alterada por `POSTGRES_PORT`. Reexecutar `docker compose up -d postgres` não recria os dados enquanto o volume estiver preservado. Para remover o contêiner e o volume localmente, use `docker compose down -v` apenas quando quiser apagar os dados.
 
 Para desenvolver com o servidor e a compilação de CSS em modo de observação:
 ```bash

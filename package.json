@@ -5,6 +5,8 @@
   "scripts": {
     "start": "node src/app.js",
     "serve": "node src/app.js",
+    "db:migrate": "sequelize-cli db:migrate --config config/sequelize-cli.cjs --migrations-path migrations",
+    "db:migrate:undo": "sequelize-cli db:migrate:undo --config config/sequelize-cli.cjs --migrations-path migrations",
     "dev": "concurrently -k \"npm:css:watch\" \"npm:serve\"",
     "preview": "node src/preview.js",
     "teacher:create": "node scripts/create-teacher.js",
@@ -33,6 +35,7 @@
   },
   "devDependencies": {
     "concurrently": "^10.0.7",
+    "sequelize-cli": "^6.6.5",
     "tailwindcss": "^3.4.19"
   },
   "overrides": {
