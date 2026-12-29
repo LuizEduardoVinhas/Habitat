@@ -13,9 +13,9 @@ headers {
   X-CSRF-Token: {{csrfToken}}
 }
 body:multipart-form {
-  title: text Example material
-  description: text Contract example
-  subject_area_id: text {{subjectAreaId}}
-  target_student_id: text {{studentId}}
-  file: file @("../fixtures/material.pdf.placeholder")
+  title: Example material
+  description: Contract example
+  subject_area_id: {{subjectAreaId}}
+  target_student_id: {{studentId}}
+  file: @file(fixtures/material.pdf) @contentType(application/pdf)
 }

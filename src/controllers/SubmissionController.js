@@ -4,10 +4,11 @@ import { fileURLToPath } from 'url';
 import Submission from '../models/Submission.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const uploadDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data/uploads/submissions');
+export const submissionUploadDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data/uploads/submissions');
+const uploadDir = submissionUploadDir;
 const clean = (value, max) => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
-function validFileSignature(file) {
+export function validFileSignature(file) {
   const fd = fs.openSync(file.path, 'r');
   try {
     const head = Buffer.alloc(8);
@@ -21,11 +22,13 @@ function validFileSignature(file) {
   }
 }
 
-function discard(file) {
+export function discardSubmissionFile(file) {
   if (file) fs.promises.unlink(file.path).catch((error) => {
     if (error.code !== 'ENOENT') console.error('Erro ao remover upload incompleto:', error);
   });
 }
+
+const discard = discardSubmissionFile;
 
 class SubmissionController {
   async store(req, res) {

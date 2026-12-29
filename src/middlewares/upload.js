@@ -26,6 +26,9 @@ export const uploadPdf = (req, res, next) =>
   upload.single('file')(req, res, (err) => {
     if (!err) return next();
     const msg = err.code === 'LIMIT_FILE_SIZE' ? 'O PDF deve ter no máximo 25 MB.' : err.message || 'Falha no envio do arquivo.';
+    if (req.path.startsWith('/api/')) {
+      return res.status(400).json({ error: { code: 'UPLOAD_ERROR', message: msg } });
+    }
     return res.status(400).json({ error: msg });
   });
 
@@ -55,5 +58,8 @@ export const uploadSubmissionFile = (req, res, next) =>
   submissionUpload.single('file')(req, res, (err) => {
     if (!err) return next();
     const msg = err.code === 'LIMIT_FILE_SIZE' ? 'O arquivo deve ter no máximo 25 MB.' : err.message || 'Falha no envio do arquivo.';
+    if (req.path.startsWith('/api/')) {
+      return res.status(400).json({ error: { code: 'UPLOAD_ERROR', message: msg } });
+    }
     return res.status(400).json({ error: msg });
   });

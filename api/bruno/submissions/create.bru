@@ -15,7 +15,7 @@ headers {
 }
 
 body:multipart-form {
-  title: text Example submission
-  description: text Contract example
-  file: file @("../fixtures/submission.pdf.placeholder")
+  title: Example submission
+  description: Contract example
+  file: @file(fixtures/submission.pdf) @contentType(application/pdf)
 }
