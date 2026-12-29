@@ -1,11 +1,20 @@
 meta {
   name: Guardian students
   type: http
-  seq: 1
+  seq: 7
 }
 
 get {
   url: {{baseUrl}}/api/guardian/students
   body: none
   auth: none
+}
+
+script:post-response {
+  bru.setEnvVar("studentId", res.getBody().data.items[0].id);
+}
+
+assert {
+  res.status: eq 200
+  res.body.data.meta.total: gt 0
 }

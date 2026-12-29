@@ -1,0 +1,15 @@
+meta {
+  name: Verify guardian EJS dashboard
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/guardian/dashboard/{{studentId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}

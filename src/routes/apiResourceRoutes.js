@@ -1,11 +1,29 @@
 import { Router } from 'express';
 import ApiMaterialController from '../controllers/ApiMaterialController.js';
 import ApiSubmissionController from '../controllers/ApiSubmissionController.js';
+import ApiGuardianController from '../controllers/ApiGuardianController.js';
+import AppointmentController from '../controllers/AppointmentController.js';
 import { apiAuthenticated, apiRole } from '../middlewares/apiAuthMiddleware.js';
 import { uploadPdf, uploadSubmissionFile } from '../middlewares/upload.js';
 import { csrfMultipartProtection } from '../middlewares/csrfMiddleware.js';
 
 const router = Router();
+
+router.post('/api/appointments', AppointmentController.store.bind(AppointmentController));
+router.get('/api/appointments', apiAuthenticated, AppointmentController.list.bind(AppointmentController));
+router.patch(
+  '/api/appointments/:id/status',
+  apiAuthenticated,
+  apiRole('TEACHER'),
+  AppointmentController.updateStatus.bind(AppointmentController),
+);
+router.get('/api/guardian/students', apiAuthenticated, apiRole('GUARDIAN'), ApiGuardianController.students.bind(ApiGuardianController));
+router.get(
+  '/api/guardian/students/:studentId/dashboard',
+  apiAuthenticated,
+  apiRole('GUARDIAN'),
+  ApiGuardianController.dashboard.bind(ApiGuardianController),
+);
 
 router.get('/api/materials', apiAuthenticated, ApiMaterialController.list.bind(ApiMaterialController));
 router.get('/api/materials/:id', apiAuthenticated, ApiMaterialController.detail.bind(ApiMaterialController));

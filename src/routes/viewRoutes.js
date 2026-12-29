@@ -10,6 +10,7 @@ import Submission from '../models/Submission.js';
 import GuardianStudent from '../models/GuardianStudent.js';
 import { AREAS, parseNotes, dayKey, fmtTime, weekdayIdx } from '../utils/view-helpers.js';
 import { SLOTS } from '../controllers/AppointmentController.js';
+import { getGuardianDashboard } from '../services/guardianDashboardService.js';
 
 const router = Router();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -132,32 +133,9 @@ router.get('/agendar', wrap(async (req, res) => {
 
 /* ---------- aluno ---------- */
 router.get('/guardian/dashboard/:studentId?', page(['GUARDIAN']), wrap(async (req, res) => {
-  const guardianId = req.session.user.id;
-  const links = await GuardianStudent.findAll({ where: { guardian_id: guardianId }, raw: true });
-  const studentIds = links.map((link) => link.student_id);
-  if (!studentIds.length) return res.render('guardian/dashboard', { students: [], student: null, appointments: [], materials: [], submissions: [] });
-
-  const requestedId = req.params.studentId || studentIds[0];
-  if (!studentIds.includes(requestedId)) return res.status(403).render('error', { code: 403, message: 'Você não tem permissão para acessar este aluno.' });
-
-  const [students, appointments, materials, submissions] = await Promise.all([
-    User.findAll({ where: { id: { [Op.in]: studentIds }, role: 'STUDENT' }, include: [{ model: Profile, as: 'profile' }], order: [['email', 'ASC']] }),
-    Appointment.findAll({ where: { student_id: requestedId, status: { [Op.ne]: 'CANCELLED' } }, order: [['start_time', 'ASC']], raw: true }),
-    Material.findAll({
-      where: { [Op.or]: [{ target_student_id: null }, { target_student_id: requestedId }] },
-      order: [['createdAt', 'DESC']],
-      raw: true,
-    }),
-    Submission.findAll({ where: { student_id: requestedId }, order: [['createdAt', 'DESC']], raw: true }),
-  ]);
-  const student = students.find((item) => item.id === requestedId);
-  res.render('guardian/dashboard', {
-    students: students.map((item) => ({ id: item.id, name: item.profile?.full_name || item.email, email: item.email })),
-    student: student ? { id: student.id, name: student.profile?.full_name || student.email, email: student.email } : null,
-    appointments,
-    materials,
-    submissions,
-  });
+  const dashboard = await getGuardianDashboard(req.session.user.id, req.params.studentId || null);
+  if (!dashboard) return res.status(403).render('error', { code: 403, message: 'Você não tem permissão para acessar este aluno.' });
+  res.render('guardian/dashboard', dashboard);
 }));
 
 router.get('/student/dashboard', page(['STUDENT']), wrap(async (req, res) => {

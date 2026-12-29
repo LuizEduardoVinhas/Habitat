@@ -121,25 +121,68 @@ Professora. Entrada: `status`, `teacher_response?`, `reviewed_at?`. Resposta 200
 
 ### `POST /api/appointments`
 
-Pública. Entrada: dados atuais do formulário público de aula. Resposta 201. Erros: 400, 409.
+Pública; exige CSRF por alterar estado. Entrada: `subject_area_id`, `start_time`, `student_name`, `guardian_contact`, `profile?` (lista de marcadores conhecidos) e `observations?`. A duração é calculada pelo servidor em 50 minutos; `end_time` não é aceito como entrada. Se houver sessão de aluno, o agendamento fica associado a esse aluno.
+
+Resposta 201:
+
+```json
+{
+  "data": {
+    "appointment": {
+      "id": "uuid",
+      "studentId": "uuid",
+      "subjectAreaId": "uuid",
+      "subjectArea": { "id": "uuid", "code": "LANGUAGES", "name": "Linguagens" },
+      "startTime": "timestamp",
+      "endTime": "timestamp",
+      "status": "PENDING",
+      "createdAt": "timestamp"
+    },
+    "protocol": "ST-...",
+    "emailNotification": "sent"
+  }
+}
+```
+
+`studentId` pode ser `null` para solicitação pública sem sessão de aluno. `emailNotification` é `sent`, `not_configured` ou `failed`. Erros: 400, 403 (CSRF inválido), 409.
 
 ### `GET /api/appointments`
 
-Lista conforme papel. Professora vê a agenda administrativa; usuário autenticado vê suas próprias aulas quando aplicável. Resposta 200. Erros: 401, 403.
+Exige sessão autenticada. Professora vê todos os agendamentos; aluno vê os próprios; responsável vê os agendamentos de alunos atualmente vinculados. Resposta 200:
+
+```json
+{
+  "data": {
+    "items": [{
+      "id": "uuid",
+      "studentId": "uuid",
+      "subjectAreaId": "uuid",
+      "subjectArea": { "id": "uuid", "code": "LANGUAGES", "name": "Linguagens" },
+      "startTime": "timestamp",
+      "endTime": "timestamp",
+      "status": "PENDING",
+      "createdAt": "timestamp"
+    }],
+    "meta": { "total": 1 }
+  }
+}
+```
+
+Somente a resposta da professora inclui `request` (`studentName`, `guardianContact`, `profile`, `observations`), pois contém dados fornecidos no pedido. Erros: 401, 403.
 
 ### `PATCH /api/appointments/:id/status`
 
-Professora. Entrada: `status` (`PENDING`, `CONFIRMED`, `CANCELLED`). Resposta 200. Erros: 400, 401, 403, 404, 409.
+Professora; exige CSRF. Entrada: `status` (`PENDING`, `CONFIRMED`, `CANCELLED`). Resposta 200 em `data.appointment`, com os mesmos campos da agenda e o `request` visível à professora. Erros: 400, 401, 403, 404, 409.
 
 ## Acompanhamento do responsável
 
 ### `GET /api/guardian/students`
 
-Responsável autenticado lista os alunos vinculados. Resposta 200. Erros: 401, 403, 404.
+Responsável autenticado lista somente os alunos vinculados no momento. Resposta 200: `data.items` contém `{ id, name, email }` e `data.meta.total`. Erros: 401, 403.
 
 ### `GET /api/guardian/students/:studentId/dashboard`
 
-Responsável autenticado consulta aulas, materiais e envios do aluno vinculado. Resposta 200. Erros: 401, 403, 404.
+Responsável autenticado consulta `data.student`, `data.appointments`, `data.materials` e `data.submissions` somente se o aluno estiver vinculado. Aulas canceladas são omitidas, como no painel EJS atual. Aluno inexistente ou não vinculado retorna 404 para não revelar o recurso. Erros: 401, 403, 404.
 
 ## Conversas
 

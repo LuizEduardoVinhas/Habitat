@@ -1,0 +1,16 @@
+meta {
+  name: Reject dashboard for unlinked student
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/guardian/students/{{otherStudentId}}/dashboard
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+  res.body.error.code: eq NOT_FOUND
+}
