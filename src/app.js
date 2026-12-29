@@ -5,6 +5,7 @@ import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import databaseReady from './database/index.js';
 import authRoutes from './routes/authRoutes.js';
+import apiAuthRoutes from './routes/apiAuthRoutes.js';
 import appRoutes from './routes/appRoutes.js';
 import viewRoutes from './routes/viewRoutes.js';
 import { helpers } from './utils/view-helpers.js';
@@ -75,6 +76,7 @@ class App {
   routes() {
     this.app.use(viewRoutes);
     this.app.use(authRoutes);
+    this.app.use(apiAuthRoutes);
     this.app.use(appRoutes);
     this.app.get('/health', (req, res) => res.status(200).json({
       status: 'OK',

@@ -10,10 +10,15 @@ post {
   auth: none
 }
 
+headers {
+  X-CSRF-Token: {{csrfToken}}
+}
+
 body:json {
   {
     "email": "{{teacherEmail}}",
-    "password": "{{teacherPassword}}"
+    "password": "{{teacherPassword}}",
+    "remember": false
   }
 }
 
