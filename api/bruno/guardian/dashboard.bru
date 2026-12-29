@@ -1,0 +1,11 @@
+meta {
+  name: Guardian student dashboard
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/guardian/students/{{studentId}}/dashboard
+  body: none
+  auth: none
+}

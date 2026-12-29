@@ -1,0 +1,21 @@
+meta {
+  name: Update appointment status
+  type: http
+  seq: 3
+}
+
+patch {
+  url: {{baseUrl}}/api/appointments/{{appointmentId}}/status
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-Token: {{csrfToken}}
+}
+
+body:json {
+  {
+    "status": "CONFIRMED"
+  }
+}
