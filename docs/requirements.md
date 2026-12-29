@@ -14,6 +14,7 @@
 | RF-05 | Assistente de estudos ancorado nos materiais publicados, com citação e recusa fora do escopo, orientação antes de resposta pronta | Aluno | Alta |
 | RF-06 | Painel resumido de acompanhamento: aulas, pendências e lacunas básicas | Responsável | Média |
 | RF-07 | Telemetria básica de IA por chamada: provedor, modelo, latência, tokens, custo, erro | Sistema e professora | Média |
+| RF-08 | Comunicação persistente em mensagens entre professora, aluno e responsável vinculado, com anexos privados | Professora, aluno e responsável | Alta |
 
 **Fora da v1:** automação autônoma IA-para-IA, banco adaptativo de provas, dashboards analíticos profundos e aplicativo nativo pesado.
 
@@ -49,6 +50,7 @@ Estado conferido no inventário do repositório em 25/12/2026.
 | RF-05 | Parcial, sem dica antes da resposta e sem teste real | AI providers, prompts and evals |
 | RF-06 | Ausente | Web frontend with React |
 | RF-07 | Ausente | AI providers, prompts and evals |
+| RF-08 | Parcial, API e armazenamento; interface React pendente | JSON API and automated tests |
 | RNF-01 | Parcial | Web frontend with React |
 | RNF-02 | Parcial, EJS responsivo | Web frontend with React |
 | RNF-03 | Parcial | Backend security hardening |

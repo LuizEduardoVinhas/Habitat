@@ -1,6 +1,6 @@
 # Contrato da API JSON
 
-Este documento define o contrato proposto para o front React. Nenhum endpoint descrito aqui foi implementado neste pedaço. Os nomes das rotas são em inglês e iniciam com `/api`.
+Este documento define o contrato JSON do front React. Os nomes das rotas são em inglês e iniciam com `/api`.
 
 ## Inventário atual e mapeamento proposto
 
@@ -11,6 +11,7 @@ Este documento define o contrato proposto para o front React. Nenhum endpoint de
 | Envios | `/student/submissions`, `/submissions/:id/file`, `/admin/submissions/:id/review` | `/api/submissions`, `/api/submissions/:id`, `/api/submissions/:id/download`, `/api/submissions/:id/review` |
 | Agenda | `/appointments`, `/admin/appointments/:id/status` | `/api/appointments`, `/api/appointments/:id/status` |
 | Responsável | `/guardian/dashboard/:studentId?` | `/api/guardian/students`, `/api/guardian/students/:studentId/dashboard` |
+| Conversas | Não há rotas atuais | `/api/conversations`, `/api/conversations/:conversationId/messages`, `/api/conversations/:conversationId/attachments/:attachmentId/download` |
 
 ## Convenções
 
@@ -140,12 +141,63 @@ Responsável autenticado lista os alunos vinculados. Resposta 200. Erros: 401, 4
 
 Responsável autenticado consulta aulas, materiais e envios do aluno vinculado. Resposta 200. Erros: 401, 403, 404.
 
+## Conversas
+
+As conversas são isoladas por par aluno-professora. O aluno e os responsáveis atualmente vinculados a ele são participantes da conversa. A professora participante é a professora indicada ao abrir a conversa. Um responsável só pode abrir e consultar conversas de alunos vinculados a sua conta; aluno só abre conversa própria; professora só abre conversas em que é a professora indicada. Consultas e downloads exigem participação explícita.
+
+### `GET /api/conversations`
+
+Lista somente conversas das quais a sessão é participante. Resposta 200:
+
+```json
+{
+  "data": {
+    "items": [{
+      "id": "uuid",
+      "studentId": "uuid",
+      "teacherId": "uuid",
+      "student": { "id": "uuid", "role": "STUDENT", "name": "Nome" },
+      "teacher": { "id": "uuid", "role": "TEACHER", "name": "Nome" },
+      "participants": [{ "userId": "uuid", "role": "GUARDIAN" }],
+      "createdAt": "timestamp",
+      "updatedAt": "timestamp"
+    }],
+    "meta": { "total": 1 }
+  }
+}
+```
+
+Erros: 401.
+
+### `POST /api/conversations`
+
+Abre ou cria a conversa; a operação é idempotente para o mesmo par aluno-professora. Entrada JSON:
+
+- Professora: `student_id`; `teacher_id` é a própria sessão e não precisa ser enviado.
+- Aluno: `teacher_id`; `student_id` pode ser omitido ou deve ser o próprio aluno.
+- Responsável: `student_id` e `teacher_id`; o aluno precisa estar vinculado ao responsável.
+
+Ao abrir, o sistema garante a participação do aluno, da professora e dos responsáveis atualmente vinculados. Resposta 201 se criada ou 200 se já existia: `{ "data": { "conversation": {}, "created": true } }`. Erros: 400 para IDs/payload inválidos, 401 sem sessão, 403 para papel ou professora incompatível, 404 para aluno/professora inexistente ou aluno sem vínculo com o responsável.
+
+### `GET /api/conversations/:conversationId/messages`
+
+Lista mensagens em ordem cronológica. Query opcional: `limit` (padrão 50, máximo 100) e `offset` (padrão 0). Resposta 200: `{ "data": { "items": [{ "id": "uuid", "conversationId": "uuid", "text": "texto ou null", "sender": { "id": "uuid", "role": "STUDENT", "name": "Nome" }, "attachment": null, "createdAt": "timestamp" }], "meta": { "total": 0, "limit": 50, "offset": 0 } } }`. Anexo presente inclui `id`, `filename`, `mimeType` e `sizeBytes`, nunca o nome interno de armazenamento. Erros: 400 para paginação inválida, 401, 404 para conversa indisponível ao usuário.
+
+### `POST /api/conversations/:conversationId/messages`
+
+Multipart com `text` opcional (até 4.000 caracteres) e `attachment` opcional. Pelo menos um dos dois deve ser fornecido. Resposta 201: `{ "data": { "message": {} } }`. O anexo aceita PDF, JPG/JPEG ou PNG, até 10 MiB; conteúdo é conferido contra o tipo informado e o arquivo fica fora da área pública. CSRF é obrigatório pelo header `X-CSRF-Token` ou campo `_csrf`. Erros: 400 para texto vazio sem arquivo, tipo/tamanho inválido ou conteúdo incompatível; 401, 403 para CSRF inválido ou 404 para conversa indisponível ao usuário.
+
+### `GET /api/conversations/:conversationId/attachments/:attachmentId/download`
+
+Download binário autenticado, somente para participante da conversa e para anexo pertencente a uma mensagem daquela conversa. Resposta 200 com o tipo MIME validado e `Content-Disposition`. Erros: 401, 404 para conversa/anexo inexistente ou não autorizado.
+
 ## Fora deste pedaço
 
-Endpoints de IA/tutor, bloqueios de pesquisa, CRUD completo de usuários/áreas e implementação dos endpoints JSON não entram neste contrato inicial, exceto rotas necessárias ao vínculo do responsável. Não há implementação de endpoint neste pedaço.
+Endpoints de IA/tutor, bloqueios de pesquisa e CRUD completo de usuários/áreas ficam fora deste contrato.
 
 ## Decisões que podem exigir aprovação
 
 1. Provisionamento da conta responsável: o cadastro público atual cria aluno; a API proposta não define como responsável é criado/vinculado. Recomenda-se provisionamento pela professora ou fluxo administrativo dedicado.
 2. Nomes e granularidade dos recursos guardian devem ser confirmados antes da implementação, inclusive se o dashboard agregado continua em uma única rota.
 3. Downloads binários são exceção ao envelope JSON. Confirmação necessária apenas se o padrão desejado para React for resposta JSON com URL assinada em vez de `application/pdf`.
+4. A conversa é separada por aluno e professora; todos os responsáveis atualmente vinculados ao aluno participam. Alterações futuras no vínculo dão acesso à conversa depois que o usuário abre a conversa novamente; a remoção do vínculo revoga o acesso imediatamente.

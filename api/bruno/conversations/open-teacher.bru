@@ -1,0 +1,26 @@
+meta {
+  name: Open conversation as teacher
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/conversations
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-Token: {{csrfToken}}
+}
+
+body:json {
+  {
+    "student_id": "{{studentId}}"
+  }
+}
+
+script:post-response {
+  bru.setEnvVar("conversationId", res.getBody().data.conversation.id);
+}
+

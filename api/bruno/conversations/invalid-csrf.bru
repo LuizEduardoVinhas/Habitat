@@ -1,0 +1,25 @@
+meta {
+  name: Reject conversation write without CSRF
+  type: http
+  seq: 29
+}
+
+post {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  X-CSRF-Token: invalid
+}
+
+body:multipart-form {
+  text: Esta mensagem deve ser rejeitada.
+  attachment: @file(fixtures/submission.pdf) @contentType(application/pdf)
+}
+
+assert {
+  res.status: eq 403
+  res.body.error.code: eq INVALID_CSRF
+}

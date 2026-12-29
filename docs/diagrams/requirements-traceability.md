@@ -15,6 +15,7 @@ flowchart LR
         RF05["RF-05 Assistente IA<br/>Parcial"]
         RF06["RF-06 Painel responsável<br/>Ausente"]
         RF07["RF-07 Telemetria IA<br/>Ausente"]
+        RF08["RF-08 Conversas<br/>Parcial"]
     end
 
     subgraph NFR["Requisitos não funcionais"]
@@ -41,14 +42,17 @@ flowchart LR
     Teacher --> RF03
     Teacher --> RF04
     Teacher --> RF07
+    Teacher --> RF08
     Student --> RF01
     Student --> RF02
     Student --> RF03
     Student --> RF04
     Student --> RF05
+    Student --> RF08
     Guardian --> RF01
     Guardian --> RF02
     Guardian --> RF06
+    Guardian --> RF08
     System --> RF07
 
     RF01 --> SEC
@@ -59,6 +63,8 @@ flowchart LR
     RNF06 --> API
 
     RF04 --> WEB
+    RF08 --> API
+    RF08 --> WEB
     RF06 --> WEB
     RNF01 --> WEB
     RNF02 --> WEB
@@ -75,7 +81,7 @@ flowchart LR
     classDef active fill:#2d1b4e,stroke:#b5838d,stroke-width:3px,color:#fff
 
     class RF04 exists
-    class RF01,RF02,RF03,RF05,RNF01,RNF02,RNF03,RNF04,RNF05 partial
+    class RF01,RF02,RF03,RF05,RF08,RNF01,RNF02,RNF03,RNF04,RNF05 partial
     class RF06,RF07,RNF06,RNF07 missing
     class SEC active
 ```

@@ -5,12 +5,14 @@
   "scripts": {
     "start": "node src/app.js",
     "serve": "node src/app.js",
+    "test": "node --test",
     "db:migrate": "sequelize-cli db:migrate --config config/sequelize-cli.cjs --migrations-path migrations",
     "db:migrate:undo": "sequelize-cli db:migrate:undo --config config/sequelize-cli.cjs --migrations-path migrations",
     "dev": "concurrently -k \"npm:css:watch\" \"npm:serve\"",
     "preview": "node src/preview.js",
     "teacher:create": "node scripts/create-teacher.js",
     "seed:development": "node scripts/seed-development.js",
+    "seed:conversation-test-users": "node scripts/seed-conversation-test-users.js",
     "css": "tailwindcss -i ./src/styles/input.css -o ./public/css/output.css",
     "css:watch": "tailwindcss -i ./src/styles/input.css -o ./public/css/output.css --watch",
     "css:build": "tailwindcss -i ./src/styles/input.css -o ./public/css/output.css --minify"

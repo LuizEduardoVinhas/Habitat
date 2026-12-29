@@ -1,0 +1,15 @@
+meta {
+  name: List conversation messages
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}

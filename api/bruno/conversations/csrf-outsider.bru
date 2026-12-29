@@ -1,0 +1,15 @@
+meta {
+  name: Get non-participant CSRF token
+  type: http
+  seq: 20
+}
+
+get {
+  url: {{baseUrl}}/api/auth/csrf
+  body: none
+  auth: none
+}
+
+script:post-response {
+  bru.setEnvVar("csrfToken", res.getBody().data.csrfToken);
+}

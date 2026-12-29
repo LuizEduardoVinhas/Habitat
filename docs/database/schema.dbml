@@ -20,8 +20,8 @@ Table users {
   email varchar(255) [not null, unique]
   password varchar(255) [not null]
   role user_role [not null, default: 'STUDENT']
-  createdAt timestamptz [not null]
-  updatedAt timestamptz [not null]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
 
   Note: 'Contas de usuários, com papéis de aluno, professora ou responsável.'
 }
@@ -35,8 +35,8 @@ Table profiles {
   guardian_phone varchar(50)
   guardian_relationship varchar(80)
   special_needs_notes text
-  createdAt timestamptz [not null]
-  updatedAt timestamptz [not null]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
 
   Note: 'Dados pessoais e de acompanhamento associados a uma conta.'
 }
@@ -46,8 +46,8 @@ Table subject_areas {
   code varchar(80) [not null, unique]
   name varchar(120) [not null, unique]
   color_hex varchar(20)
-  createdAt timestamptz [not null]
-  updatedAt timestamptz [not null]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
 
   Note: 'Áreas curriculares usadas para classificar aulas e materiais.'
 }
@@ -60,8 +60,8 @@ Table appointments {
   end_time timestamptz [not null]
   status appointment_status [not null, default: 'PENDING']
   notes text
-  createdAt timestamptz [not null]
-  updatedAt timestamptz [not null]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
 
   Note: 'Agendamentos de aulas vinculados opcionalmente a um aluno.'
 }
@@ -72,8 +72,8 @@ Table research_blocks {
   start_time timestamptz [not null]
   end_time timestamptz [not null]
   reason varchar(200) [not null, default: 'Pesquisa Científica UFPE']
-  createdAt timestamptz [not null]
-  updatedAt timestamptz [not null]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
 
   Note: 'Períodos reservados pela professora para atividades de pesquisa.'
 }
@@ -88,8 +88,8 @@ Table materials {
   rag_status varchar(20) [not null, default: 'NOT_INDEXED']
   rag_error text
   rag_chunks integer [not null, default: 0]
-  createdAt timestamptz [not null]
-  updatedAt timestamptz [not null]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
 
   Note: 'Materiais didáticos publicados, opcionalmente direcionados a um aluno.'
 }
@@ -106,8 +106,8 @@ Table submissions {
   status submission_status [not null, default: 'PENDING']
   teacher_response text
   reviewed_at timestamptz
-  createdAt timestamptz [not null]
-  updatedAt timestamptz [not null]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
 
   Note: 'Envios de atividades feitos por alunos e avaliados por uma professora.'
 }
@@ -126,6 +126,10 @@ Table guardian_students {
   created_at timestamptz [not null, default: `now()`]
   updated_at timestamptz [not null]
 
+  indexes {
+    (student_id) [name: 'guardian_students_student_id_idx']
+  }
+
   Note: 'Associação entre responsáveis e alunos.'
 }
 
@@ -143,6 +147,62 @@ Table rag_document_chunks {
   Note: 'Trechos vetoriais de materiais usados pelo assistente de estudos com pgvector.'
 }
 
+Table conversations {
+  id uuid [pk]
+  student_id uuid [not null]
+  teacher_id uuid [not null]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+
+  indexes {
+    (student_id, teacher_id) [unique, name: 'conversations_student_teacher_unique']
+  }
+
+  Note: 'Conversa persistente única por par aluno-professora.'
+}
+
+Table conversation_participants {
+  conversation_id uuid [pk]
+  user_id uuid [pk]
+  role varchar(20) [not null]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+
+  indexes {
+    (user_id, conversation_id) [name: 'conversation_participants_user_conversation_idx']
+  }
+
+  Note: 'Participantes explícitos da conversa, com papel registrado para autorização.'
+}
+
+Table conversation_messages {
+  id uuid [pk]
+  conversation_id uuid [not null]
+  sender_id uuid [not null]
+  body text
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+
+  indexes {
+    (conversation_id, created_at) [name: 'conversation_messages_conversation_created_idx']
+  }
+
+  Note: 'Mensagens textuais enviadas por participantes; o texto pode ser nulo quando há somente anexo.'
+}
+
+Table conversation_attachments {
+  id uuid [pk]
+  message_id uuid [not null, unique]
+  storage_name varchar(80) [not null, unique]
+  original_filename varchar(255) [not null]
+  mime_type varchar(100) [not null]
+  size_bytes integer [not null]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+
+  Note: 'Metadados de um anexo privado por mensagem; o arquivo fica em armazenamento local não público.'
+}
+
 Ref: profiles.user_id - users.id [delete: cascade]
 Ref: appointments.student_id > users.id [delete: set null]
 Ref: appointments.subject_area_id > subject_areas.id [delete: restrict]
@@ -156,3 +216,10 @@ Ref: guardian_students.student_id > users.id [delete: cascade]
 Ref: rag_document_chunks.material_id > materials.id [delete: cascade]
 Ref: rag_document_chunks.subject_area_id > subject_areas.id [delete: cascade]
 Ref: rag_document_chunks.target_student_id > users.id [delete: cascade]
+Ref: conversations.student_id > users.id [delete: cascade]
+Ref: conversations.teacher_id > users.id [delete: cascade]
+Ref: conversation_participants.conversation_id > conversations.id [delete: cascade]
+Ref: conversation_participants.user_id > users.id [delete: cascade]
+Ref: conversation_messages.conversation_id > conversations.id [delete: cascade]
+Ref: conversation_messages.sender_id > users.id [delete: cascade]
+Ref: conversation_attachments.message_id - conversation_messages.id [delete: cascade]

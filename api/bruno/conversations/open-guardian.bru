@@ -1,0 +1,30 @@
+meta {
+  name: Open conversation as guardian
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/conversations
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-Token: {{csrfToken}}
+}
+
+body:json {
+  {
+    "student_id": "{{studentId}}",
+    "teacher_id": "{{teacherId}}"
+  }
+}
+
+script:post-response {
+  bru.setEnvVar("conversationId", res.getBody().data.conversation.id);
+}
+
+assert {
+  res.status: eq 200
+}

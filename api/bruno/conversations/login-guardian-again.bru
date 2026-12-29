@@ -1,0 +1,26 @@
+meta {
+  name: Re-login as guardian
+  type: http
+  seq: 27
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-Token: {{csrfToken}}
+}
+
+body:json {
+  {
+    "email": "{{guardianEmail}}",
+    "password": "{{guardianPassword}}"
+  }
+}
+
+assert {
+  res.status: eq 200
+}

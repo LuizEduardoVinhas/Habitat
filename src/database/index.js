@@ -9,8 +9,26 @@ import Material from '../models/Material.js';
 import Submission from '../models/Submission.js';
 import Session from '../models/Session.js';
 import GuardianStudent from '../models/GuardianStudent.js';
+import Conversation from '../models/Conversation.js';
+import ConversationParticipant from '../models/ConversationParticipant.js';
+import ConversationMessage from '../models/ConversationMessage.js';
+import ConversationAttachment from '../models/ConversationAttachment.js';
 
-const models = [User, Profile, SubjectArea, Appointment, ResearchBlock, Material, Submission, Session, GuardianStudent];
+const models = [
+  User,
+  Profile,
+  SubjectArea,
+  Appointment,
+  ResearchBlock,
+  Material,
+  Submission,
+  Session,
+  GuardianStudent,
+  Conversation,
+  ConversationParticipant,
+  ConversationMessage,
+  ConversationAttachment,
+];
 
 const databaseReady = (async () => {
   try {
@@ -29,6 +47,10 @@ const databaseReady = (async () => {
       'submissions',
       'sessions',
       'guardian_students',
+      'conversations',
+      'conversation_participants',
+      'conversation_messages',
+      'conversation_attachments',
     ];
     if (sequelize.getDialect() === 'postgres') requiredTables.push('rag_document_chunks');
     const missingTables = requiredTables.filter((table) => !tableNames.has(table));
