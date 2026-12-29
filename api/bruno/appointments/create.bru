@@ -1,0 +1,49 @@
+meta {
+  name: Create appointment
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/appointments
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-Token: {{csrfToken}}
+}
+
+body:json {
+  {
+    "subject_area_id": "{{subjectAreaId}}",
+    "start_time": "{{appointmentStartTime}}",
+    "student_name": "Aluno de teste da API",
+    "guardian_contact": "Responsável de teste, 81999999999",
+    "profile": ["TDAH"],
+    "observations": "Solicitação de validação da API."
+  }
+}
+
+script:pre-request {
+  const now = new Date();
+  const dayOffset = 5 + Math.floor(Math.random() * 90);
+  const start = new Date(Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate() + dayOffset,
+    20,
+    0,
+    0
+  ));
+  bru.setEnvVar("appointmentStartTime", start.toISOString());
+}
+
+script:post-response {
+  bru.setEnvVar("appointmentId", res.getBody().data.appointment.id);
+}
+
+assert {
+  res.status: eq 201
+  res.body.data.appointment.status: eq PENDING
+}

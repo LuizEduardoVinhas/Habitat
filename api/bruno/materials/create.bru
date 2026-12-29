@@ -1,0 +1,21 @@
+meta {
+  name: Create material
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/materials
+  body: multipartForm
+  auth: none
+}
+headers {
+  X-CSRF-Token: {{csrfToken}}
+}
+body:multipart-form {
+  title: Example material
+  description: Contract example
+  subject_area_id: {{subjectAreaId}}
+  target_student_id: {{studentId}}
+  file: @file(fixtures/material.pdf) @contentType(application/pdf)
+}

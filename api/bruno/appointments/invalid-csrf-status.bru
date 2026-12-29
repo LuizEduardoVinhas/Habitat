@@ -1,0 +1,26 @@
+meta {
+  name: Reject appointment update without CSRF
+  type: http
+  seq: 7
+}
+
+patch {
+  url: {{baseUrl}}/api/appointments/{{appointmentId}}/status
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-Token: invalid
+}
+
+body:json {
+  {
+    "status": "CONFIRMED"
+  }
+}
+
+assert {
+  res.status: eq 403
+  res.body.error.code: eq INVALID_CSRF
+}

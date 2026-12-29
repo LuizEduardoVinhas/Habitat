@@ -1,0 +1,11 @@
+meta {
+  name: Download submission
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/submissions/{{submissionId}}/download
+  body: none
+  auth: none
+}

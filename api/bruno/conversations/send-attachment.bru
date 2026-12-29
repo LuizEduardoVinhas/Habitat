@@ -1,0 +1,28 @@
+meta {
+  name: Send message with attachment
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  X-CSRF-Token: {{csrfToken}}
+}
+
+body:multipart-form {
+  text: Documento enviado pelo responsável.
+  attachment: @file(fixtures/submission.pdf) @contentType(application/pdf)
+}
+
+script:post-response {
+  bru.setEnvVar("attachmentId", res.getBody().data.message.attachment.id);
+}
+
+assert {
+  res.status: eq 201
+}

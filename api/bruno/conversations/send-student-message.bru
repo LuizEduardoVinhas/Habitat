@@ -1,0 +1,25 @@
+meta {
+  name: Student sends a message
+  type: http
+  seq: 19
+}
+
+post {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-Token: {{csrfToken}}
+}
+
+body:json {
+  {
+    "text": "Tenho uma dúvida sobre a atividade."
+  }
+}
+
+assert {
+  res.status: eq 201
+}

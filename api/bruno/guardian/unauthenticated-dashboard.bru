@@ -1,0 +1,16 @@
+meta {
+  name: Reject guardian dashboard without session
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/api/guardian/students/{{studentId}}/dashboard
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 401
+  res.body.error.code: eq UNAUTHENTICATED
+}

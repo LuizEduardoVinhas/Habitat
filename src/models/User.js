@@ -48,6 +48,10 @@ class User extends Model {
     User.hasMany(models.Material, { foreignKey: 'target_student_id', as: 'targetedMaterials' });
     User.belongsToMany(models.User, { through: models.GuardianStudent, as: 'guardians', foreignKey: 'student_id', otherKey: 'guardian_id' });
     User.belongsToMany(models.User, { through: models.GuardianStudent, as: 'students', foreignKey: 'guardian_id', otherKey: 'student_id' });
+    User.hasMany(models.Conversation, { foreignKey: 'student_id', as: 'studentConversations' });
+    User.hasMany(models.Conversation, { foreignKey: 'teacher_id', as: 'teacherConversations' });
+    User.hasMany(models.ConversationParticipant, { foreignKey: 'user_id', as: 'conversationMemberships' });
+    User.hasMany(models.ConversationMessage, { foreignKey: 'sender_id', as: 'conversationMessages' });
   }
 
   async checkPassword(candidatePassword) {

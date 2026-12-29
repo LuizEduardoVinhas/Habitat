@@ -1,0 +1,26 @@
+meta {
+  name: Login as student
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-Token: {{csrfToken}}
+}
+
+body:json {
+  {
+    "email": "{{studentEmail}}",
+    "password": "{{studentPassword}}"
+  }
+}
+
+assert {
+  res.status: eq 200
+}

@@ -3,11 +3,13 @@ import path from 'path';
 import fs from 'fs';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
+import { conversationUploadDir } from '../utils/conversationFiles.js';
 
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data/uploads/materials');
 fs.mkdirSync(dir, { recursive: true });
 const submissionDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data/uploads/submissions');
 fs.mkdirSync(submissionDir, { recursive: true });
+fs.mkdirSync(conversationUploadDir, { recursive: true });
 
 const upload = multer({
   storage: multer.diskStorage({
@@ -26,6 +28,9 @@ export const uploadPdf = (req, res, next) =>
   upload.single('file')(req, res, (err) => {
     if (!err) return next();
     const msg = err.code === 'LIMIT_FILE_SIZE' ? 'O PDF deve ter no máximo 25 MB.' : err.message || 'Falha no envio do arquivo.';
+    if (req.path.startsWith('/api/')) {
+      return res.status(400).json({ error: { code: 'UPLOAD_ERROR', message: msg } });
+    }
     return res.status(400).json({ error: msg });
   });
 
@@ -55,5 +60,39 @@ export const uploadSubmissionFile = (req, res, next) =>
   submissionUpload.single('file')(req, res, (err) => {
     if (!err) return next();
     const msg = err.code === 'LIMIT_FILE_SIZE' ? 'O arquivo deve ter no máximo 25 MB.' : err.message || 'Falha no envio do arquivo.';
+    if (req.path.startsWith('/api/')) {
+      return res.status(400).json({ error: { code: 'UPLOAD_ERROR', message: msg } });
+    }
     return res.status(400).json({ error: msg });
+  });
+
+const conversationTypes = {
+  'application/pdf': { extension: '.pdf', extensions: ['.pdf'] },
+  'image/jpeg': { extension: '.jpg', extensions: ['.jpg', '.jpeg'] },
+  'image/png': { extension: '.png', extensions: ['.png'] },
+};
+
+const conversationUpload = multer({
+  storage: multer.diskStorage({
+    destination: (req, file, cb) => cb(null, conversationUploadDir),
+    filename: (req, file, cb) => cb(null, `${crypto.randomUUID()}${conversationTypes[file.mimetype]?.extension || ''}`),
+  }),
+  limits: { fileSize: 10 * 1024 * 1024, files: 1 },
+  fileFilter: (req, file, cb) => {
+    const type = conversationTypes[file.mimetype];
+    const extension = path.extname(file.originalname).toLowerCase();
+    if (!type || !type.extensions.includes(extension)) {
+      return cb(new Error('Anexe apenas PDF, JPG ou PNG.'));
+    }
+    return cb(null, true);
+  },
+});
+
+export const uploadConversationAttachment = (req, res, next) =>
+  conversationUpload.single('attachment')(req, res, (err) => {
+    if (!err) return next();
+    const message = err.code === 'LIMIT_FILE_SIZE'
+      ? 'O anexo deve ter no máximo 10 MB.'
+      : err.message || 'Falha no envio do anexo.';
+    return res.status(400).json({ error: { code: 'UPLOAD_ERROR', message } });
   });

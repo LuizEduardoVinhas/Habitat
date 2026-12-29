@@ -1,0 +1,15 @@
+meta {
+  name: Verify student EJS dashboard
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/student/dashboard
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}

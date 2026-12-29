@@ -1,0 +1,25 @@
+meta {
+  name: Teacher replies in conversation
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-Token: {{csrfToken}}
+}
+
+body:json {
+  {
+    "text": "Recebi o documento e vou orientar o aluno."
+  }
+}
+
+assert {
+  res.status: eq 201
+}

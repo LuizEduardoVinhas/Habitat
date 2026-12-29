@@ -1,0 +1,21 @@
+meta {
+  name: Create submission
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/submissions
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  X-CSRF-Token: {{csrfToken}}
+}
+
+body:multipart-form {
+  title: Example submission
+  description: Contract example
+  file: @file(fixtures/submission.pdf) @contentType(application/pdf)
+}

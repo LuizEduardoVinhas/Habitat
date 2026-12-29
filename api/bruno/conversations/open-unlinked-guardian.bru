@@ -1,0 +1,27 @@
+meta {
+  name: Linked guardian cannot open another student's conversation
+  type: http
+  seq: 28
+}
+
+post {
+  url: {{baseUrl}}/api/conversations
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-Token: {{csrfToken}}
+}
+
+body:json {
+  {
+    "student_id": "{{otherStudentId}}",
+    "teacher_id": "{{teacherId}}"
+  }
+}
+
+assert {
+  res.status: eq 404
+  res.body.error.code: eq NOT_FOUND
+}

@@ -1,0 +1,15 @@
+meta {
+  name: Refresh student CSRF token
+  type: http
+  seq: 16
+}
+
+get {
+  url: {{baseUrl}}/api/auth/csrf
+  body: none
+  auth: none
+}
+
+script:post-response {
+  bru.setEnvVar("csrfToken", res.getBody().data.csrfToken);
+}

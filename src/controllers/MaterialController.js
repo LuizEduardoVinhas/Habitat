@@ -8,17 +8,17 @@ import { fileURLToPath } from 'url';
 import GuardianStudent from '../models/GuardianStudent.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const discard = (file) => file && fs.unlink(file.path, () => {});
-const uploadDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data/uploads/materials');
+export const discard = (file) => file && fs.unlink(file.path, () => {});
+export const uploadDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data/uploads/materials');
 
-function materialFilePath(fileUrl) {
+export function materialFilePath(fileUrl) {
   const filename = path.basename(String(fileUrl || '').replace(/\\/g, '/'));
   if (!filename) return null;
   const filePath = path.resolve(uploadDir, filename);
   return filePath.startsWith(`${uploadDir}${path.sep}`) ? filePath : null;
 }
 
-async function indexMaterial(material) {
+export async function indexMaterial(material) {
   material.rag_status = 'PROCESSING';
   material.rag_error = null;
   await material.save();

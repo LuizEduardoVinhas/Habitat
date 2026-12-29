@@ -1,0 +1,22 @@
+meta {
+  name: Review submission
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/api/submissions/{{submissionId}}/review
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-Token: {{csrfToken}}
+}
+
+body:json {
+  {
+    "status": "REVIEWED",
+    "teacher_response": "Feedback de exemplo"
+  }
+}

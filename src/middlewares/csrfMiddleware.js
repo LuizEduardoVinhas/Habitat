@@ -9,6 +9,18 @@ function sameToken(expected, supplied) {
   return crypto.timingSafeEqual(Buffer.from(expected, 'hex'), Buffer.from(supplied, 'hex'));
 }
 
+function apiCsrfError(req, res) {
+  if (req.path.startsWith('/api/')) {
+    return res.status(403).json({
+      error: {
+        code: 'INVALID_CSRF',
+        message: 'Token CSRF inválido ou ausente.',
+      },
+    });
+  }
+  return res.status(403).json({ error: 'Token CSRF inválido ou ausente.' });
+}
+
 export function csrfProtection(req, res, next) {
   if (!req.session.csrfToken) req.session.csrfToken = crypto.randomBytes(32).toString('hex');
   res.locals.csrfToken = req.session.csrfToken;
@@ -18,7 +30,7 @@ export function csrfProtection(req, res, next) {
 
   const supplied = req.get('x-csrf-token') || req.body?._csrf;
   if (!sameToken(req.session.csrfToken, supplied)) {
-    return res.status(403).json({ error: 'Token CSRF inválido ou ausente.' });
+    return apiCsrfError(req, res);
   }
   return next();
 }
@@ -28,7 +40,7 @@ export function csrfMultipartProtection(req, res, next) {
   const supplied = req.body?._csrf || req.get('x-csrf-token');
   if (!sameToken(req.session.csrfToken, supplied)) {
     if (req.file?.path) fs.unlink(req.file.path, () => {});
-    return res.status(403).json({ error: 'Token CSRF inválido ou ausente.' });
+    return apiCsrfError(req, res);
   }
   return next();
 }
