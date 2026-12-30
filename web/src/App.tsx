@@ -8,6 +8,9 @@ import {
 import { ApiRequestError } from './api/client'
 import { SessionProvider } from './auth/SessionContext'
 import { useSession } from './auth/useSession'
+import { BrandMark } from './components/BrandMark'
+import { Icon, Spinner } from './components/Icon'
+import { ErrorState, LoadingState } from './components/states'
 import AppShell from './layout/AppShell'
 import HomePage from './pages/HomePage'
 import SectionPage from './pages/SectionPage'
@@ -16,10 +19,8 @@ import { menuFor, sections } from './navigation'
 
 function LoadingScreen() {
   return (
-    <main className="flex min-h-screen items-center justify-center px-6">
-      <p className="text-sm font-medium text-forest-700" role="status">
-        Verificando sua sessão...
-      </p>
+    <main className="flex min-h-screen items-center justify-center bg-canvas px-6">
+      <LoadingState message="Verificando sua sessão..." />
     </main>
   )
 }
@@ -28,13 +29,13 @@ function SessionErrorScreen() {
   const { error, retry } = useSession()
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-6">
-      <section className="w-full max-w-md rounded-3xl bg-white p-8 text-center shadow-card">
-        <p className="mb-5 text-sm text-red-700" role="alert">{error}</p>
-        <button className="button-primary" onClick={() => void retry()}>
-          Tentar novamente
-        </button>
-      </section>
+    <main className="flex min-h-screen items-center justify-center bg-canvas px-6">
+      <div className="w-full max-w-md">
+        <ErrorState
+          message={error ?? 'Não foi possível verificar sua sessão.'}
+          onRetry={() => void retry()}
+        />
+      </div>
     </main>
   )
 }
@@ -78,18 +79,17 @@ function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-sand-50 px-5 py-10">
-      <section className="w-full max-w-md">
+    <main className="flex min-h-screen items-center justify-center bg-canvas px-5 py-10">
+      <section className="w-full max-w-md motion-safe:animate-enter">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-forest-700 text-2xl font-semibold text-white" aria-hidden="true">
-            h
+          <div className="mb-5 flex justify-center">
+            <BrandMark size="lg" />
           </div>
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-forest-700">Habitat</p>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900">Que bom ter você aqui</h1>
-          <p className="mt-2 text-sm text-slate-600">Entre para continuar sua jornada de aprendizagem.</p>
+          <h1 className="text-3xl font-semibold text-ink-900">Que bom ter você aqui</h1>
+          <p className="mt-2 text-sm text-ink-500">Entre para continuar sua jornada de aprendizagem.</p>
         </div>
 
-        <form className="space-y-5 rounded-3xl bg-white p-7 shadow-card sm:p-9" onSubmit={handleSubmit}>
+        <form className="card space-y-5 border border-ink-100 p-7 sm:p-9" onSubmit={handleSubmit}>
           <div>
             <label className="field-label" htmlFor="email">E-mail</label>
             <input
@@ -117,19 +117,21 @@ function LoginPage() {
             />
           </div>
           {error && (
-            <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
-              {error}
+            <p className="alert-error" role="alert">
+              <Icon name="alert" className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{error}</span>
             </p>
           )}
           <button className="button-primary w-full" disabled={isSubmitting} type="submit">
+            {isSubmitting && <Spinner />}
             {isSubmitting ? 'Entrando...' : 'Entrar'}
           </button>
           {isSubmitting && (
-            <p className="text-center text-sm text-slate-500" role="status">Conectando à sua conta...</p>
+            <p className="text-center text-sm text-ink-500" role="status">Conectando à sua conta...</p>
           )}
         </form>
 
-        <p className="mt-6 text-center text-xs text-slate-500">Acesso seguro para alunos, responsáveis e professora.</p>
+        <p className="mt-6 text-center text-xs text-ink-500">Acesso seguro para alunos, responsáveis e professora.</p>
       </section>
     </main>
   )
@@ -161,4 +163,3 @@ export default function App() {
     </BrowserRouter>
   )
 }
-

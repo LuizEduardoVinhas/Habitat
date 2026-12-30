@@ -9,6 +9,7 @@ import {
   toStartTime,
 } from '../../api/appointments'
 import { useSession } from '../../auth/useSession'
+import { Icon, Spinner } from '../../components/Icon'
 import { EmptyState, ErrorState, LoadingState } from '../../components/states'
 import StatusBadge from './StatusBadge'
 import { useAppointments } from './useAppointments'
@@ -60,8 +61,11 @@ function RequestForm({ onCreated }: { onCreated: () => Promise<void> }) {
   }
 
   return (
-    <form aria-label="Pedir aula" className="space-y-4 rounded-2xl bg-white p-5 shadow-card sm:p-6" noValidate onSubmit={handleSubmit}>
-      <h2 className="text-lg font-semibold text-slate-900">Pedir aula</h2>
+    <form aria-label="Pedir aula" className="card space-y-5 border border-ink-100 p-5 sm:p-6" noValidate onSubmit={handleSubmit}>
+      <div>
+        <h2 className="text-xl font-semibold text-ink-900">Pedir aula</h2>
+        <p className="mt-1 text-sm text-ink-500">Escolha a área, o dia e um horário disponível.</p>
+      </div>
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="min-w-0">
           <label className="field-label" htmlFor="appt-area">Área</label>
@@ -95,21 +99,47 @@ function RequestForm({ onCreated }: { onCreated: () => Promise<void> }) {
       <fieldset>
         <legend className="field-label">Perfil (opcional)</legend>
         <div className="flex flex-wrap gap-2">
-          {PROFILE_TAGS.map((tag) => (
-            <label className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm" key={tag}>
-              <input checked={profile.includes(tag)} onChange={() => toggleTag(tag)} type="checkbox" />
-              {tag}
-            </label>
-          ))}
+          {PROFILE_TAGS.map((tag) => {
+            const selected = profile.includes(tag)
+            return (
+              <label
+                className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control border px-3.5 py-2 text-sm font-medium transition ${
+                  selected
+                    ? 'border-brand-600 bg-brand-50 text-brand-800'
+                    : 'border-ink-200 bg-white text-ink-700 hover:bg-ink-50'
+                }`}
+                key={tag}
+              >
+                <input
+                  checked={selected}
+                  className="h-4 w-4 accent-brand-700"
+                  onChange={() => toggleTag(tag)}
+                  type="checkbox"
+                />
+                {tag}
+              </label>
+            )
+          })}
         </div>
       </fieldset>
       <div>
         <label className="field-label" htmlFor="appt-obs">Observações (opcional)</label>
         <textarea className="field-input" id="appt-obs" maxLength={1500} onChange={(e) => setObservations(e.target.value)} rows={3} value={observations} />
       </div>
-      {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{error}</p>}
-      {success && <p className="rounded-xl bg-forest-100 px-4 py-3 text-sm text-forest-800" role="status">{success}</p>}
+      {error && (
+        <p className="alert-error" role="alert">
+          <Icon name="alert" className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{error}</span>
+        </p>
+      )}
+      {success && (
+        <p className="alert-success" role="status">
+          <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{success}</span>
+        </p>
+      )}
       <button className="button-primary w-full sm:w-auto" disabled={isSubmitting} type="submit">
+        {isSubmitting ? <Spinner /> : <Icon name="send" className="h-4 w-4" />}
         {isSubmitting ? 'Enviando...' : 'Enviar pedido'}
       </button>
     </form>
@@ -123,19 +153,27 @@ export default function StudentAgenda() {
     <div className="space-y-8">
       <RequestForm onCreated={() => reload(false)} />
       <section aria-label="Meus pedidos">
-        <h2 className="mb-4 text-lg font-semibold text-slate-900">Meus pedidos</h2>
+        <h2 className="mb-4 text-xl font-semibold text-ink-900">Meus pedidos</h2>
         {state.status === 'loading' && <LoadingState message="Carregando seus pedidos..." />}
         {state.status === 'error' && <ErrorState message={state.message} onRetry={() => void reload()} />}
         {state.status === 'ready' && state.items.length === 0 && (
-          <EmptyState message="Você ainda não pediu nenhuma aula. Use o formulário acima." />
+          <EmptyState
+            icon="calendar"
+            title="Nenhum pedido ainda"
+            message="Você ainda não pediu nenhuma aula. Use o formulário acima."
+          />
         )}
         {state.status === 'ready' && state.items.length > 0 && (
           <ul className="space-y-3">
             {state.items.map((item) => (
-              <li className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-card" data-appointment-id={item.id} key={item.id}>
+              <li
+                className="card flex flex-wrap items-center justify-between gap-3 border border-ink-100 p-4 sm:p-5"
+                data-appointment-id={item.id}
+                key={item.id}
+              >
                 <div className="min-w-0">
-                  <p className="font-medium text-slate-900">{formatDate(item.startTime)}</p>
-                  <p className="text-sm text-slate-600">
+                  <p className="font-semibold text-ink-900">{formatDate(item.startTime)}</p>
+                  <p className="mt-0.5 text-sm text-ink-500">
                     {formatTime(item.startTime)} às {formatTime(item.endTime)}
                     {item.subjectArea && ` · ${item.subjectArea.name}`}
                   </p>

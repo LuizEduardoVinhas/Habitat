@@ -61,8 +61,8 @@ export const statusLabels: Record<AppointmentStatus, string> = {
 
 export const statusTone: Record<AppointmentStatus, string> = {
   PENDING: 'bg-amber-100 text-amber-800',
-  CONFIRMED: 'bg-forest-100 text-forest-800',
-  CANCELLED: 'bg-red-100 text-red-800',
+  CONFIRMED: 'bg-brand-100 text-brand-800',
+  CANCELLED: 'bg-ink-100 text-ink-700',
 }
 
 export function formatDate(value: string): string {

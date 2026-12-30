@@ -1,4 +1,5 @@
-﻿import type { UserRole } from './auth/useSession'
+﻿import type { IconName } from './components/Icon'
+import type { UserRole } from './auth/useSession'
 
 export type SectionKey = 'agenda' | 'materiais' | 'envios' | 'alunos' | 'conversas' | 'acompanhamento'
 
@@ -7,6 +8,7 @@ export interface Section {
   label: string
   path: string
   description: string
+  icon: IconName
 }
 
 export const roleNames: Record<UserRole, string> = {
@@ -16,12 +18,12 @@ export const roleNames: Record<UserRole, string> = {
 }
 
 export const sections: Record<SectionKey, Section> = {
-  agenda: { key: 'agenda', label: 'Agenda', path: '/agenda', description: 'Aulas e compromissos' },
-  materiais: { key: 'materiais', label: 'Materiais', path: '/materiais', description: 'Conteúdos para estudar' },
-  envios: { key: 'envios', label: 'Envios', path: '/envios', description: 'Atividades enviadas' },
-  alunos: { key: 'alunos', label: 'Alunos', path: '/alunos', description: 'Sua turma' },
-  conversas: { key: 'conversas', label: 'Conversas', path: '/conversas', description: 'Mensagens e anexos' },
-  acompanhamento: { key: 'acompanhamento', label: 'Acompanhamento', path: '/acompanhamento', description: 'Progresso do aluno' },
+  agenda: { key: 'agenda', label: 'Agenda', path: '/agenda', description: 'Aulas e compromissos', icon: 'calendar' },
+  materiais: { key: 'materiais', label: 'Materiais', path: '/materiais', description: 'Conteúdos para estudar', icon: 'book' },
+  envios: { key: 'envios', label: 'Envios', path: '/envios', description: 'Atividades enviadas', icon: 'upload' },
+  alunos: { key: 'alunos', label: 'Alunos', path: '/alunos', description: 'Sua turma', icon: 'users' },
+  conversas: { key: 'conversas', label: 'Conversas', path: '/conversas', description: 'Mensagens e anexos', icon: 'chat' },
+  acompanhamento: { key: 'acompanhamento', label: 'Acompanhamento', path: '/acompanhamento', description: 'Progresso do aluno', icon: 'growth' },
 }
 
 const menuByRole: Record<UserRole, SectionKey[]> = {
@@ -33,3 +35,4 @@ const menuByRole: Record<UserRole, SectionKey[]> = {
 export function menuFor(role: UserRole): Section[] {
   return menuByRole[role].map((key) => sections[key])
 }
+
