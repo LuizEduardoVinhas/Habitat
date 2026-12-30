@@ -14,8 +14,9 @@ Conceito e escopo da v1 em `docs/concept-and-v1.md`, requisitos em `docs/require
 - Agendamento, materiais, envio de atividades e painéis do aluno e da professora.
 - Assistente de estudos com RAG sobre materiais publicados. A documentação em `docs/IMPLEMENTACAO-RAG.md` registra chamadas simuladas; resposta real de provedor ainda não foi evidenciada.
 
-**Planejado, não implementado:**
-- Front React + Vite + TypeScript com PWA, e app mobile depois.
+**Em andamento:**
+- Fundação web React + Vite + TypeScript + Tailwind com login, sessão persistente e integração à API. Telas de negócio e PWA ainda não implementados.
+- App mobile.
 - Papel de responsável com conta própria.
 - Testes automatizados, observabilidade e deploy.
 - O sistema não está em produção.
@@ -75,6 +76,17 @@ npm run dev
 ```
 
 Esse comando inicia o servidor Express e o Tailwind CSS em paralelo. As páginas HTML são renderizadas pelo EJS em `src/views`; `public` contém os arquivos estáticos, não um `index.html` independente.
+
+### Front web React
+
+Inicie a API em `http://localhost:3000` com `npm start` na raiz e, em outro terminal, inicie o front:
+```powershell
+cd web
+npm install
+npm run dev
+```
+
+O Vite encaminha `/api` para o Express local para compartilhar o cookie de sessão e o token CSRF sem configurar CORS. Consulte [web/README.md](web/README.md) para a compilação de produção.
 
 Para compilar o CSS:
 ```bash
