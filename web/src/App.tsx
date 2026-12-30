@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+﻿import { useState, type FormEvent } from 'react'
 import {
   BrowserRouter,
   Navigate,
@@ -7,13 +7,11 @@ import {
 } from 'react-router-dom'
 import { ApiRequestError } from './api/client'
 import { SessionProvider } from './auth/SessionContext'
-import { useSession, type UserRole } from './auth/useSession'
-
-const roleNames: Record<UserRole, string> = {
-  TEACHER: 'Professora',
-  STUDENT: 'Aluno(a)',
-  GUARDIAN: 'Responsável',
-}
+import { useSession } from './auth/useSession'
+import AppShell from './layout/AppShell'
+import HomePage from './pages/HomePage'
+import SectionPage from './pages/SectionPage'
+import { menuFor, sections } from './navigation'
 
 function LoadingScreen() {
   return (
@@ -53,7 +51,7 @@ function ProtectedRoute() {
   if (status === 'loading') return <LoadingScreen />
   if (status === 'error') return <SessionErrorScreen />
   if (!user) return <Navigate to="/login" replace />
-  return <HomePage />
+  return <AppShell />
 }
 
 function LoginPage() {
@@ -136,49 +134,11 @@ function LoginPage() {
   )
 }
 
-function HomePage() {
-  const { user, logout } = useSession()
-  const [error, setError] = useState<string | null>(null)
-  const [isSigningOut, setIsSigningOut] = useState(false)
-
-  async function handleLogout() {
-    setError(null)
-    setIsSigningOut(true)
-    try {
-      await logout()
-    } catch (requestError) {
-      setError(requestError instanceof Error
-        ? requestError.message
-        : 'Não foi possível encerrar a sessão. Tente novamente.')
-    } finally {
-      setIsSigningOut(false)
-    }
-  }
-
+function RoleSection({ sectionKey }: { sectionKey: keyof typeof sections }) {
+  const { user } = useSession()
   if (!user) return null
-
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-sand-50 px-5 py-10">
-      <section className="w-full max-w-xl rounded-3xl bg-white p-8 shadow-card sm:p-10">
-        <div className="mb-10 flex items-center justify-between">
-          <span className="text-sm font-semibold uppercase tracking-[0.2em] text-forest-700">Habitat</span>
-          <button className="button-secondary" disabled={isSigningOut} onClick={handleLogout} type="button">
-            {isSigningOut ? 'Saindo...' : 'Sair'}
-          </button>
-        </div>
-        <p className="text-sm font-medium text-forest-700">Sessão ativa</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
-          Olá, {user.name}
-        </h1>
-        <div className="mt-6 rounded-2xl bg-sand-50 p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Seu papel</p>
-          <p className="mt-1 text-lg font-medium text-slate-900">{roleNames[user.role]}</p>
-          <p className="mt-1 text-sm text-slate-600">{user.email}</p>
-        </div>
-        {error && <p className="mt-5 text-sm text-red-700" role="alert">{error}</p>}
-      </section>
-    </main>
-  )
+  if (!menuFor(user.role).some((item) => item.key === sectionKey)) return <Navigate to="/" replace />
+  return <SectionPage section={sections[sectionKey]} />
 }
 
 export default function App() {
@@ -187,10 +147,16 @@ export default function App() {
       <SessionProvider>
         <Routes>
           <Route path="/login" element={<LoginRoute />} />
-          <Route path="/" element={<ProtectedRoute />} />
+          <Route element={<ProtectedRoute />}>
+            <Route index element={<HomePage />} />
+            {Object.values(sections).map((section) => (
+              <Route key={section.key} path={section.path} element={<RoleSection sectionKey={section.key} />} />
+            ))}
+          </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </SessionProvider>
     </BrowserRouter>
   )
 }
+
