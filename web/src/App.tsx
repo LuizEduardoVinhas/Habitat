@@ -1,4 +1,4 @@
-﻿import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import {
   BrowserRouter,
   Navigate,
@@ -11,6 +11,7 @@ import { useSession } from './auth/useSession'
 import AppShell from './layout/AppShell'
 import HomePage from './pages/HomePage'
 import SectionPage from './pages/SectionPage'
+import AgendaPage from './pages/agenda/AgendaPage'
 import { menuFor, sections } from './navigation'
 
 function LoadingScreen() {
@@ -138,6 +139,7 @@ function RoleSection({ sectionKey }: { sectionKey: keyof typeof sections }) {
   const { user } = useSession()
   if (!user) return null
   if (!menuFor(user.role).some((item) => item.key === sectionKey)) return <Navigate to="/" replace />
+  if (sectionKey === 'agenda') return <AgendaPage />
   return <SectionPage section={sections[sectionKey]} />
 }
 
