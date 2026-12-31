@@ -69,6 +69,20 @@ async function getCsrfToken(): Promise<string> {
   return token
 }
 
+function filenameFromDisposition(header: string | null, fallback: string): string {
+  if (!header) return fallback
+  const utf8 = header.match(/filename\*=UTF-8''([^;]+)/i)
+  if (utf8?.[1]) {
+    try {
+      return decodeURIComponent(utf8[1])
+    } catch {
+      return fallback
+    }
+  }
+  const plain = header.match(/filename="([^"]+)"|filename=([^;]+)/i)
+  return (plain?.[1] || plain?.[2] || fallback).trim()
+}
+
 export async function apiRequest<T>(
   path: string,
   options: RequestOptions = {},
@@ -77,7 +91,9 @@ export async function apiRequest<T>(
   const headers = new Headers(options.headers)
   let body: BodyInit | undefined
 
-  if (options.body !== undefined) {
+  if (options.body instanceof FormData) {
+    body = options.body
+  } else if (options.body !== undefined) {
     headers.set('Content-Type', 'application/json')
     body = JSON.stringify(options.body)
   }
@@ -106,4 +122,31 @@ export async function apiRequest<T>(
   }
 
   return responseBody.data as T
+}
+
+export async function apiDownload(path: string, fallbackFilename = 'arquivo'): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    credentials: 'include',
+  })
+
+  if (!response.ok) {
+    let body: unknown = null
+    try {
+      body = await response.json()
+    } catch {
+      body = null
+    }
+    throw apiError(response, body)
+  }
+
+  const blob = await response.blob()
+  const filename = filenameFromDisposition(response.headers.get('content-disposition'), fallbackFilename)
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
