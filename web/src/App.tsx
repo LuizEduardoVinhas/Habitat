@@ -15,6 +15,7 @@ import AppShell from './layout/AppShell'
 import HomePage from './pages/HomePage'
 import SectionPage from './pages/SectionPage'
 import AgendaPage from './pages/agenda/AgendaPage'
+import MaterialsPage from './pages/materials/MaterialsPage'
 import SubmissionsPage from './pages/submissions/SubmissionsPage'
 import { menuFor, sections } from './navigation'
 
@@ -165,6 +166,7 @@ function RoleSection({ sectionKey }: { sectionKey: keyof typeof sections }) {
   if (!user) return null
   if (!menuFor(user.role).some((item) => item.key === sectionKey)) return <Navigate to="/" replace />
   if (sectionKey === 'agenda') return <AgendaPage />
+  if (sectionKey === 'materiais') return <MaterialsPage />
   if (sectionKey === 'envios') return <SubmissionsPage />
   return <SectionPage section={sections[sectionKey]} />
 }
