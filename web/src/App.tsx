@@ -15,6 +15,7 @@ import AppShell from './layout/AppShell'
 import HomePage from './pages/HomePage'
 import SectionPage from './pages/SectionPage'
 import AgendaPage from './pages/agenda/AgendaPage'
+import GuardianDashboardPage from './pages/guardian/GuardianDashboardPage'
 import MaterialsPage from './pages/materials/MaterialsPage'
 import SubmissionsPage from './pages/submissions/SubmissionsPage'
 import { menuFor, sections } from './navigation'
@@ -168,6 +169,7 @@ function RoleSection({ sectionKey }: { sectionKey: keyof typeof sections }) {
   if (sectionKey === 'agenda') return <AgendaPage />
   if (sectionKey === 'materiais') return <MaterialsPage />
   if (sectionKey === 'envios') return <SubmissionsPage />
+  if (sectionKey === 'acompanhamento') return <GuardianDashboardPage />
   return <SectionPage section={sections[sectionKey]} />
 }
 
@@ -183,6 +185,7 @@ export default function App() {
               <Route key={section.key} path={section.path} element={<RoleSection sectionKey={section.key} />} />
             ))}
             <Route path="/envios/:id" element={<RoleSection sectionKey="envios" />} />
+            <Route path="/acompanhamento/:studentId" element={<RoleSection sectionKey="acompanhamento" />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
