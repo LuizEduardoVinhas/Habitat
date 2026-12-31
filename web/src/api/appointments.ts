@@ -60,9 +60,15 @@ export const statusLabels: Record<AppointmentStatus, string> = {
 }
 
 export const statusTone: Record<AppointmentStatus, string> = {
-  PENDING: 'bg-amber-100 text-amber-800',
-  CONFIRMED: 'bg-brand-100 text-brand-800',
-  CANCELLED: 'bg-ink-100 text-ink-700',
+  PENDING: 'bg-amber-soft text-amber-ink',
+  CONFIRMED: 'bg-botanic-soft text-nature-botanic',
+  CANCELLED: 'bg-boutique-text/10 text-boutique-text/75',
+}
+
+export function subjectAreaBadgeTone(code?: string): string {
+  if (code === 'LANGUAGES') return 'bg-navy-soft text-languages-navy'
+  if (code === 'HUMAN_SCIENCES') return 'bg-terracotta-soft text-humanities-terracotta'
+  return 'bg-botanic-soft text-nature-botanic'
 }
 
 export function formatDate(value: string): string {

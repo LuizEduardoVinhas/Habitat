@@ -1,17 +1,24 @@
-import { Icon } from './Icon'
-
-// Marca do Habitat: broto em selo quente + nome em Fraunces.
-export function BrandMark({ tone = 'light', size = 'md' }: { tone?: 'light' | 'dark', size?: 'md' | 'lg' }) {
-  const tile = size === 'lg' ? 'h-14 w-14 rounded-2xl' : 'h-9 w-9 rounded-xl'
-  const iconSize = size === 'lg' ? 'h-8 w-8' : 'h-5 w-5'
-  const text = size === 'lg' ? 'text-3xl' : 'text-xl'
+// Marca oficial do Habitat: flor de mangue (habitat-symbol.webp) + nome + subtítulo.
+export function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2.5">
-      <span className={`flex shrink-0 items-center justify-center bg-accent-700 text-white shadow-soft ${tile}`} aria-hidden="true">
-        <Icon name="sprout" className={iconSize} />
-      </span>
-      <span className={`font-display font-semibold tracking-tight ${text} ${tone === 'dark' ? 'text-white' : 'text-brand-800'}`}>
-        Habitat
+      <img
+        alt=""
+        aria-hidden="true"
+        className={compact ? 'h-9 w-9 shrink-0 rounded-xl object-contain' : 'h-11 w-11 shrink-0 rounded-xl object-contain'}
+        height={compact ? 36 : 44}
+        src="/img/habitat-symbol.webp"
+        width={compact ? 36 : 44}
+      />
+      <span className="flex flex-col leading-tight">
+        <span className={`font-display font-semibold tracking-tight text-nature-botanic ${compact ? 'text-lg' : 'text-xl'}`}>
+          Habitat
+        </span>
+        {!compact && (
+          <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-boutique-text/75">
+            Ecossistema de ensino
+          </span>
+        )}
       </span>
     </span>
   )

@@ -61,10 +61,10 @@ function RequestForm({ onCreated }: { onCreated: () => Promise<void> }) {
   }
 
   return (
-    <form aria-label="Pedir aula" className="card space-y-5 border border-ink-100 p-5 sm:p-6" noValidate onSubmit={handleSubmit}>
+    <form aria-label="Pedir aula" className="card space-y-5 p-5 sm:p-6" noValidate onSubmit={handleSubmit}>
       <div>
-        <h2 className="text-xl font-semibold text-ink-900">Pedir aula</h2>
-        <p className="mt-1 text-sm text-ink-500">Escolha a área, o dia e um horário disponível.</p>
+        <h2 className="text-xl font-semibold text-boutique-text">Pedir aula</h2>
+        <p className="mt-1 text-sm text-boutique-text/75">Escolha a área, o dia e um horário disponível.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="min-w-0">
@@ -103,16 +103,16 @@ function RequestForm({ onCreated }: { onCreated: () => Promise<void> }) {
             const selected = profile.includes(tag)
             return (
               <label
-                className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control border px-3.5 py-2 text-sm font-medium transition ${
+                className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium transition ${
                   selected
-                    ? 'border-brand-600 bg-brand-50 text-brand-800'
-                    : 'border-ink-200 bg-white text-ink-700 hover:bg-ink-50'
+                    ? 'border-nature-botanic bg-botanic-soft text-nature-botanic'
+                    : 'border-boutique-text/20 bg-white text-boutique-text/80 hover:bg-boutique-bg'
                 }`}
                 key={tag}
               >
                 <input
                   checked={selected}
-                  className="h-4 w-4 accent-brand-700"
+                  className="h-4 w-4 accent-nature-botanic"
                   onChange={() => toggleTag(tag)}
                   type="checkbox"
                 />
@@ -138,7 +138,7 @@ function RequestForm({ onCreated }: { onCreated: () => Promise<void> }) {
           <span>{success}</span>
         </p>
       )}
-      <button className="button-primary w-full sm:w-auto" disabled={isSubmitting} type="submit">
+      <button className="btn-green w-full sm:w-auto" disabled={isSubmitting} type="submit">
         {isSubmitting ? <Spinner /> : <Icon name="send" className="h-4 w-4" />}
         {isSubmitting ? 'Enviando...' : 'Enviar pedido'}
       </button>
@@ -153,12 +153,12 @@ export default function StudentAgenda() {
     <div className="space-y-8">
       <RequestForm onCreated={() => reload(false)} />
       <section aria-label="Meus pedidos">
-        <h2 className="mb-4 text-xl font-semibold text-ink-900">Meus pedidos</h2>
+        <h2 className="mb-4 text-xl font-semibold text-boutique-text">Meus pedidos</h2>
         {state.status === 'loading' && <LoadingState message="Carregando seus pedidos..." />}
         {state.status === 'error' && <ErrorState message={state.message} onRetry={() => void reload()} />}
         {state.status === 'ready' && state.items.length === 0 && (
           <EmptyState
-            icon="calendar"
+            persona="welcome"
             title="Nenhum pedido ainda"
             message="Você ainda não pediu nenhuma aula. Use o formulário acima."
           />
@@ -167,13 +167,13 @@ export default function StudentAgenda() {
           <ul className="space-y-3">
             {state.items.map((item) => (
               <li
-                className="card flex flex-wrap items-center justify-between gap-3 border border-ink-100 p-4 sm:p-5"
+                className="card flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5"
                 data-appointment-id={item.id}
                 key={item.id}
               >
                 <div className="min-w-0">
-                  <p className="font-semibold text-ink-900">{formatDate(item.startTime)}</p>
-                  <p className="mt-0.5 text-sm text-ink-500">
+                  <p className="font-semibold text-boutique-text">{formatDate(item.startTime)}</p>
+                  <p className="mt-0.5 text-sm text-boutique-text/75">
                     {formatTime(item.startTime)} às {formatTime(item.endTime)}
                     {item.subjectArea && ` · ${item.subjectArea.name}`}
                   </p>

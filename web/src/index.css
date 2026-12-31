@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    @apply bg-canvas font-sans text-ink-900;
+    @apply bg-boutique-bg font-sans text-boutique-text;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -18,9 +18,9 @@
   }
 
   h1,
-  h2 {
-    @apply font-display tracking-tight text-ink-900;
-    font-optical-sizing: auto;
+  h2,
+  h3 {
+    @apply font-display tracking-tight text-boutique-text;
   }
 
   button,
@@ -30,9 +30,9 @@
     font: inherit;
   }
 
-  /* Foco visível só para teclado, com contraste sobre fundo claro. */
+  /* Foco visível por teclado sobre fundo quente ou branco. */
   :focus-visible {
-    @apply outline outline-2 outline-offset-2 outline-brand-700;
+    @apply outline outline-2 outline-offset-2 outline-nature-botanic;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -47,30 +47,36 @@
 
 @layer components {
   .card {
-    @apply rounded-card bg-white shadow-soft;
+    @apply rounded-xl border border-boutique-text/10 bg-white shadow-soft;
   }
 
   .field-label {
-    @apply mb-2 block text-sm font-medium text-ink-900;
+    @apply mb-2 block text-sm font-medium text-boutique-text;
   }
 
   .field-input {
-    @apply min-h-11 w-full rounded-control border border-ink-400 bg-white px-4 py-3 text-sm text-ink-900 outline-none transition placeholder:text-ink-500 focus:border-brand-700 focus:ring-4 focus:ring-brand-100;
+    @apply min-h-11 w-full rounded-xl border border-boutique-text/30 bg-white px-4 py-3 text-sm text-boutique-text outline-none transition placeholder:text-boutique-text/60 focus:border-nature-botanic focus:ring-4 focus:ring-botanic-soft;
   }
 
+  .btn-green,
   .button-primary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-accent-700 px-5 py-3 text-sm font-semibold text-white shadow-soft transition hover:bg-accent-800 active:translate-y-px disabled:cursor-not-allowed disabled:bg-ink-200 disabled:text-ink-700 disabled:shadow-none;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-nature-botanic px-5 py-3 text-sm font-semibold text-white shadow-soft transition hover:bg-nature-botanic/90 active:translate-y-px disabled:cursor-not-allowed disabled:bg-boutique-text/15 disabled:text-boutique-text/70 disabled:shadow-none;
   }
 
+  .btn-amber {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-nature-amber px-5 py-3 text-sm font-semibold text-boutique-text shadow-soft transition hover:bg-nature-amber/90 active:translate-y-px disabled:cursor-not-allowed disabled:bg-boutique-text/15 disabled:text-boutique-text/70 disabled:shadow-none;
+  }
+
+  .btn-outline,
   .button-secondary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-brand-700 bg-white px-4 py-2 text-sm font-semibold text-brand-800 transition hover:bg-brand-50 active:translate-y-px disabled:cursor-not-allowed disabled:border-ink-200 disabled:bg-ink-50 disabled:text-ink-500;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-nature-botanic/35 bg-white px-4 py-2 text-sm font-semibold text-nature-botanic transition hover:bg-botanic-soft active:translate-y-px disabled:cursor-not-allowed disabled:border-boutique-text/15 disabled:bg-boutique-bg disabled:text-boutique-text/55;
   }
 
   .alert-error {
-    @apply flex items-start gap-2 rounded-control bg-danger-50 px-4 py-3 text-sm text-danger-700;
+    @apply flex items-start gap-2 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger-ink;
   }
 
   .alert-success {
-    @apply flex items-start gap-2 rounded-control bg-brand-50 px-4 py-3 text-sm text-brand-800;
+    @apply flex items-start gap-2 rounded-xl bg-botanic-soft px-4 py-3 text-sm text-nature-botanic;
   }
 }

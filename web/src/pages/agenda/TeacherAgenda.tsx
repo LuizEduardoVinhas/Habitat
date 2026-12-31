@@ -42,11 +42,11 @@ function AppointmentCard({ item, onChanged }: { item: Appointment, onChanged: ()
   }
 
   return (
-    <li className="card border border-ink-100 p-4 sm:p-5" data-appointment-id={item.id}>
+    <li className="card p-4 sm:p-5" data-appointment-id={item.id}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="break-words font-semibold text-ink-900">{request.studentName || 'Aluno sem nome informado'}</p>
-          <p className="mt-0.5 text-sm text-ink-500">
+          <p className="break-words font-semibold text-boutique-text">{request.studentName || 'Aluno sem nome informado'}</p>
+          <p className="mt-0.5 text-sm text-boutique-text/75">
             {formatDate(item.startTime)} · {formatTime(item.startTime)} às {formatTime(item.endTime)}
             {item.subjectArea && ` · ${item.subjectArea.name}`}
           </p>
@@ -54,23 +54,23 @@ function AppointmentCard({ item, onChanged }: { item: Appointment, onChanged: ()
         <StatusBadge status={item.status} />
       </div>
       {(request.guardianContact || (request.profile && request.profile.length > 0) || request.observations) && (
-        <dl className="mt-3 space-y-1 border-t border-ink-100 pt-3 text-sm">
+        <dl className="mt-3 space-y-1 border-t border-boutique-text/10 pt-3 text-sm">
           {request.guardianContact && (
             <div className="flex flex-wrap gap-x-2">
-              <dt className="font-medium text-ink-500">Contato:</dt>
-              <dd className="min-w-0 break-words text-ink-900">{request.guardianContact}</dd>
+              <dt className="font-medium text-boutique-text/75">Contato:</dt>
+              <dd className="min-w-0 break-words text-boutique-text">{request.guardianContact}</dd>
             </div>
           )}
           {request.profile && request.profile.length > 0 && (
             <div className="flex flex-wrap gap-x-2">
-              <dt className="font-medium text-ink-500">Perfil:</dt>
-              <dd className="min-w-0 break-words text-ink-900">{request.profile.join(', ')}</dd>
+              <dt className="font-medium text-boutique-text/75">Perfil:</dt>
+              <dd className="min-w-0 break-words text-boutique-text">{request.profile.join(', ')}</dd>
             </div>
           )}
           {request.observations && (
             <div className="flex flex-wrap gap-x-2">
-              <dt className="font-medium text-ink-500">Observações:</dt>
-              <dd className="min-w-0 break-words text-ink-900">{request.observations}</dd>
+              <dt className="font-medium text-boutique-text/75">Observações:</dt>
+              <dd className="min-w-0 break-words text-boutique-text">{request.observations}</dd>
             </div>
           )}
         </dl>
@@ -85,7 +85,7 @@ function AppointmentCard({ item, onChanged }: { item: Appointment, onChanged: ()
         <div className="mt-4 flex flex-wrap gap-2">
           {actionsByStatus[item.status].map((action) => (
             <button
-              className={action.primary ? 'button-primary' : 'button-secondary'}
+              className={action.primary ? 'btn-green' : 'btn-outline'}
               disabled={pending !== null}
               key={action.status}
               onClick={() => void changeStatus(action.status)}
@@ -108,12 +108,12 @@ export default function TeacherAgenda() {
 
   return (
     <section aria-label="Pedidos de aula">
-      <h2 className="mb-4 text-xl font-semibold text-ink-900">Pedidos de aula</h2>
+      <h2 className="mb-4 text-xl font-semibold text-boutique-text">Pedidos de aula</h2>
       {state.status === 'loading' && <LoadingState message="Carregando pedidos..." />}
       {state.status === 'error' && <ErrorState message={state.message} onRetry={() => void reload()} />}
       {state.status === 'ready' && state.items.length === 0 && (
         <EmptyState
-          icon="calendar"
+          persona="welcome"
           title="Agenda tranquila"
           message="Nenhum pedido de aula por enquanto."
         />
